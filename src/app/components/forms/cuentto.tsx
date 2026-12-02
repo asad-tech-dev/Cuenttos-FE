@@ -16,6 +16,7 @@ import axios from "axios";
 import { toast } from "sonner";
 import PublishCuentto, { PublishAudience } from "../popups/publishCuentto";
 import GuestSignupPrompt from "../popups/guestSignupPrompt";
+import AddTitlePrompt from "../popups/addTitlePrompt";
 import Image from "next/image";
 import { CheckIcon, CloseIcon, MicIcon, MusicIcon, PlayIcon } from "../icons";
 import {
@@ -117,6 +118,8 @@ export default function CuenttoForm({
     getValues,
     control,
     trigger,
+    clearErrors,
+    setFocus,
     formState: { errors },
   } = useForm<CuenttoCreateData>({
     resolver: zodResolver(CuenttoSchema),
@@ -140,6 +143,9 @@ export default function CuenttoForm({
   // An admin-written Today's Prompt (by share slug) instead of a question.
   const dailyPromptSlug = !isEdit ? searchParams.get("dailyPrompt") : null;
   const draftKey = promptDraftKey(promptGroupId, dailyPromptSlug);
+  // Writing from a prompt picked on Think (a mood prompt or Today's Prompt):
+  // its song can't be removed and its name doesn't open the music library.
+  const isPromptFlow = !!(promptGroupId || dailyPromptSlug);
   const stepParam = searchParams.get("step");
 
   const [loading, setLoading] = useState(false);
@@ -192,9 +198,11 @@ export default function CuenttoForm({
     groupTitle: string;
     question: Question;
   } | null>(null);
-  const [promptDismissed, setPromptDismissed] = useState(false);
   // The song an admin attached to the Today's Prompt being written from.
   const [promptMusicId, setPromptMusicId] = useState<number | null>(null);
+  // False while a Today's Prompt song may still need to start playing; the
+  // music library holds back its own loading until then (see below).
+  const [promptSongSettled, setPromptSongSettled] = useState(!dailyPromptSlug);
 
   useEffect(() => {
     if (!promptGroupId) return;
@@ -226,10 +234,15 @@ export default function CuenttoForm({
             groupTitle: "Today's Prompt",
             question: { text: thinkPrompt.text },
           });
-          if (thinkPrompt.musicId) setPromptMusicId(thinkPrompt.musicId);
+          if (thinkPrompt.musicId) {
+            setPromptMusicId(thinkPrompt.musicId);
+            return;
+          }
         }
+        if (!cancelled) setPromptSongSettled(true);
       } catch (error) {
         console.log(error);
+        if (!cancelled) setPromptSongSettled(true);
       }
     })();
     return () => {
@@ -449,8 +462,18 @@ export default function CuenttoForm({
     const readingTime = estimateReadingTime(description);
     setValue("duration", readingTime);
   }, [description, setValue]);
+  // The library's song lengths are read by loading every song's metadata at
+  // once. That floods the connection to the music server, so when writing
+  // from a Today's Prompt it waits until the prompt's own song has started
+  // (or turns out not to need starting) — otherwise that song queues behind
+  // the whole library and starts seconds late. Capped, so the lengths still
+  // show if the prompt song never settles.
+  const durationsStarted = useRef(false);
   useEffect(() => {
+    if (musics.length === 0 || durationsStarted.current) return;
     const fetchDurations = async () => {
+      if (durationsStarted.current) return;
+      durationsStarted.current = true;
       const tempDurations: Durations = {};
       await Promise.all(
         musics.map((musics) => {
@@ -459,26 +482,38 @@ export default function CuenttoForm({
               resolve();
               return;
             }
-            const audio = new Audio(
-              `${process.env.NEXT_PUBLIC_API_URL}/uploads/music/${musics.musicFile}`,
-            );
+            const audio = new Audio();
+            audio.preload = "metadata";
+            // Only the length is needed: stop the download once it's known.
+            const release = () => {
+              audio.removeAttribute("src");
+              audio.load();
+            };
             audio.addEventListener("loadedmetadata", () => {
               tempDurations[musics.id] = formatTime(audio.duration);
+              release();
               resolve();
             });
             audio.addEventListener("error", () => {
-              tempDurations[musics.id] = "0:00";
+              // Releasing may also fire "error"; keep a length already read.
+              if (!(musics.id in tempDurations)) {
+                tempDurations[musics.id] = "0:00";
+              }
               resolve();
             });
+            audio.src = `${process.env.NEXT_PUBLIC_API_URL}/uploads/music/${musics.musicFile}`;
           });
         }),
       );
       setDurations(tempDurations);
     };
-    if (musics.length > 0) {
+    if (promptSongSettled) {
       fetchDurations();
+      return;
     }
-  }, [musics]);
+    const timer = setTimeout(fetchDurations, 5000);
+    return () => clearTimeout(timer);
+  }, [musics, promptSongSettled]);
   const formatTime = (seconds: number): string => {
     const min = Math.floor(seconds / 60);
     const sec = Math.floor(seconds % 60);
@@ -547,14 +582,29 @@ export default function CuenttoForm({
     setGuestSignupOpen(true);
   };
 
-  const handleFirstStep = async () => {
-    const isFormValid = await trigger(["duration", "title", "description"]);
-    if (isFormValid) {
-      if (!isEdit && !isAuthenticated()) {
-        saveCuenttoDraft(draftKey, getValues());
-      }
-      setStep(2);
+  const goToEmotionStep = () => {
+    if (!isEdit && !isAuthenticated()) {
+      saveCuenttoDraft(draftKey, getValues());
     }
+    setStep(2);
+  };
+  // Writers can skip the title line while writing; if it's still empty at
+  // Next, a pop-up asks for it instead of an error at the top of the page.
+  const [titlePromptOpen, setTitlePromptOpen] = useState(false);
+  const handleFirstStep = async () => {
+    const isBodyValid = await trigger(["duration", "description"]);
+    const title = getValues("title") ?? "";
+    if (!isBodyValid) {
+      // A title that's there but too long still shows its own error.
+      if (title.trim()) await trigger("title");
+      return;
+    }
+    if (!title.trim()) {
+      clearErrors("title");
+      setTitlePromptOpen(true);
+      return;
+    }
+    if (await trigger("title")) goToEmotionStep();
   };
   const handleNextStep = async () => {
     const isMoodValid = await trigger(["moodId"]);
@@ -643,11 +693,22 @@ export default function CuenttoForm({
   useEffect(() => () => promptSongGesture.current?.disarm(), []);
   useEffect(() => {
     if (promptMusicApplied.current) return;
-    if (isEdit || initialData || !promptMusicId || musics.length === 0) return;
+    if (isEdit || initialData) {
+      // A restored draft or an edit keeps its own song: nothing to start.
+      setPromptSongSettled(true);
+      return;
+    }
+    if (!promptMusicId || musics.length === 0) return;
     promptMusicApplied.current = true;
-    if (getValues("musicId")) return;
+    if (getValues("musicId")) {
+      setPromptSongSettled(true);
+      return;
+    }
     const match = musics.find((m) => m.id === promptMusicId);
-    if (!match) return;
+    if (!match) {
+      setPromptSongSettled(true);
+      return;
+    }
     setValue("musicId", match.id);
     setSelectedMusic({
       id: match.id,
@@ -680,6 +741,9 @@ export default function CuenttoForm({
     // Coming from a click (e.g. Start Writing on a shared link) most
     // browsers allow this straight away; Safari and fresh tabs may not.
     void tryPlay().then((done) => {
+      // Started, or blocked until the writer's first tap — either way the
+      // song's own request has gone out, so the library can load now.
+      setPromptSongSettled(true);
       if (done) return;
       const onGesture = (event?: Event) => {
         disarm();
@@ -872,8 +936,9 @@ export default function CuenttoForm({
               data-music-control
             >
               {/* Guests (writing from a shared prompt) can't add music: they
-                  see the prompt's song, but it doesn't open the library. */}
-              {!isAuthed ? (
+                  see the prompt's song, but it doesn't open the library.
+                  Nor does the song's name when writing from a Think prompt. */}
+              {!isAuthed || (isPromptFlow && selectedMusic) ? (
                 selectedMusic && (
                   <span className="w-fit px-4 h-[32px] rounded-[100px] bg-white border border-violet flex flex-row justify-center items-center gap-[10px]">
                     <MusicIcon width={9} height={13} className="text-violet" />
@@ -933,19 +998,21 @@ export default function CuenttoForm({
                       />
                     )}
                   </div>
-                  <CloseIcon
-                    width={14}
-                    height={14}
-                    className="cursor-pointer text-red animate-none"
-                    onClick={() => {
-                      setValue("musicId", 0);
-                      setSelectedMusic(null);
-                      if (playingMusicId === selectedMusic.id) {
-                        audioRef.current?.pause();
-                        setPlayingMusicId(null);
-                      }
-                    }}
-                  />
+                  {!isPromptFlow && (
+                    <CloseIcon
+                      width={14}
+                      height={14}
+                      className="cursor-pointer text-red animate-none"
+                      onClick={() => {
+                        setValue("musicId", 0);
+                        setSelectedMusic(null);
+                        if (playingMusicId === selectedMusic.id) {
+                          audioRef.current?.pause();
+                          setPlayingMusicId(null);
+                        }
+                      }}
+                    />
+                  )}
                 </>
               )}
             </div>
@@ -1155,21 +1222,13 @@ export default function CuenttoForm({
         </div>
       )}
 
-      {prompt && !promptDismissed && (
+      {prompt && (
         <div className="w-full mt-[30px] rounded-[16px] bg-light-violet px-6 py-5 flex flex-col gap-3">
           <div className="flex flex-row items-center justify-between gap-4">
             <span className="inline-flex items-center gap-1.5 text-violet text-[12px] font-semibold tracking-[0.1em] uppercase">
               <Sparkles size={14} className="text-violet" />
               {prompt.groupTitle}
             </span>
-            <button
-              type="button"
-              onClick={() => setPromptDismissed(true)}
-              aria-label="Dismiss prompt"
-              className="cursor-pointer"
-            >
-              <CloseIcon width={12} height={12} className="text-violet" />
-            </button>
           </div>
           <p className="text-subtle-black text-[18px] font-semibold italic leading-[26px]">
             &quot;{prompt.question.text.trim()}&quot;
@@ -1599,6 +1658,11 @@ export default function CuenttoForm({
           />
         )}
       </Dialog>
+      <AddTitlePrompt
+        open={titlePromptOpen}
+        onOpenChange={setTitlePromptOpen}
+        onClosed={() => setFocus("title")}
+      />
       <Dialog open={openDialog} onOpenChange={setOpenDialog}>
         <PublishCuentto
           variant={isEdit ? "updated" : "published"}
