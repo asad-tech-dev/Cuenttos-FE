@@ -12,6 +12,7 @@ import {
   ChevronDown,
   LogOut,
   Compass,
+  UsersRound,
 } from "lucide-react";
 import {
   ThinkIcon,
@@ -84,6 +85,8 @@ export default function Sidebar() {
     { name: "Think", href: "/think", Icon: ThinkIcon },
     { name: "Write", href: "/write", Icon: WriteIcon },
     { name: "Share", href: "/share", Icon: ShareNavIcon },
+    // A circle's own page (/circles/12) keeps Circles highlighted.
+    { name: "Circles", href: "/circles", Icon: UsersRound, matchSubpaths: true },
     { name: "Saved", href: "/saved", Icon: FavouriteIcon },
     { name: "Profile", href: "/profile", Icon: ProfileIcon },
   ];
@@ -130,7 +133,9 @@ export default function Sidebar() {
       >
       <div className="mt-[10px]">
         {menuItems.map((item) => {
-          const isActive = pathname === item.href;
+          const isActive =
+            pathname === item.href ||
+            (!!item.matchSubpaths && pathname.startsWith(`${item.href}/`));
 
           return (
             <Link key={item.href} href={item.href} onClick={close}>

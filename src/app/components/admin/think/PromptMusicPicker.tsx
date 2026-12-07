@@ -18,6 +18,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Music } from "@/types/music";
+import { CloseIcon, PlayIcon } from "../../icons";
 
 interface PromptMusicPickerProps {
   songs: Music[];
@@ -32,6 +33,13 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL;
 const coverSrc = (albumArt?: string | null) =>
   albumArt ? `${API_URL}/uploads/${albumArt}` : null;
 const songSrc = (musicFile: string) => `${API_URL}/uploads/music/${musicFile}`;
+
+const formatTime = (seconds: number): string => {
+  const safe = Number.isFinite(seconds) && seconds > 0 ? seconds : 0;
+  const min = Math.floor(safe / 60);
+  const sec = Math.floor(safe % 60);
+  return `${min}:${sec < 10 ? "0" : ""}${sec}`;
+};
 
 const matches = (song: Music, query: string) =>
   song.name.toLowerCase().includes(query) ||
@@ -52,7 +60,16 @@ export default function PromptMusicPicker({
   onChange,
 }: PromptMusicPickerProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  // The song the current audio element belongs to, so a paused preview
+  // resumes where it stopped instead of starting over.
+  const audioSongIdRef = useRef<number | null>(null);
   const [previewId, setPreviewId] = useState<number | null>(null);
+  // Playback position of the loaded preview, for the drawer's player.
+  const [progress, setProgress] = useState<{
+    id: number;
+    current: number;
+    duration: number;
+  } | null>(null);
   const [open, setOpen] = useState(false);
   // The drawer's pick until "Done".
   const [draft, setDraft] = useState(value);
@@ -62,6 +79,13 @@ export default function PromptMusicPicker({
   const stopPreview = () => {
     audioRef.current?.pause();
     audioRef.current = null;
+    audioSongIdRef.current = null;
+    setPreviewId(null);
+    setProgress(null);
+  };
+
+  const pausePreview = () => {
+    audioRef.current?.pause();
     setPreviewId(null);
   };
 
@@ -73,24 +97,58 @@ export default function PromptMusicPicker({
     [],
   );
 
-  const togglePreview = async (song: Music) => {
-    if (previewId === song.id) {
-      stopPreview();
-      return;
+  const playPreview = async (song: Music) => {
+    let audio = audioRef.current;
+    if (!audio || audioSongIdRef.current !== song.id) {
+      audio?.pause();
+      const next = new Audio(songSrc(song.musicFile));
+      const report = () => {
+        if (audioRef.current !== next) return;
+        const d = next.duration;
+        setProgress({
+          id: song.id,
+          current: next.currentTime || 0,
+          duration: Number.isFinite(d) && d > 0 ? d : song.length || 0,
+        });
+      };
+      next.addEventListener("timeupdate", report);
+      next.addEventListener("loadedmetadata", report);
+      next.addEventListener("ended", () =>
+        setPreviewId((id) => (id === song.id ? null : id)),
+      );
+      audioRef.current = next;
+      audioSongIdRef.current = song.id;
+      setProgress({ id: song.id, current: 0, duration: song.length || 0 });
+      audio = next;
     }
-    audioRef.current?.pause();
-    const audio = new Audio(songSrc(song.musicFile));
-    audio.addEventListener("ended", () =>
-      setPreviewId((id) => (id === song.id ? null : id)),
-    );
-    audioRef.current = audio;
     try {
       await audio.play();
-      setPreviewId(song.id);
+      // Another preview may have started while this one was loading.
+      if (audioRef.current === audio) setPreviewId(song.id);
     } catch (err) {
       console.error("Song preview failed:", err);
-      setPreviewId(null);
+      if (audioRef.current === audio) setPreviewId(null);
     }
+  };
+
+  const togglePreview = (song: Music) => {
+    if (previewId === song.id) {
+      pausePreview();
+      return;
+    }
+    void playPreview(song);
+  };
+
+  // Picking a song in the drawer starts playing it; picking "No song"
+  // (or the missing current song) stops the preview.
+  const pickSong = (song: Music) => {
+    setDraft(String(song.id));
+    if (previewId !== song.id) void playPreview(song);
+  };
+
+  const pickNonSong = (next: string) => {
+    setDraft(next);
+    stopPreview();
   };
 
   const openDrawer = () => {
@@ -315,6 +373,9 @@ export default function PromptMusicPicker({
   );
 
   const draftSong = songs.find((s) => String(s.id) === draft);
+  const draftPlaying = !!draftSong && previewId === draftSong.id;
+  const draftProgress =
+    draftSong && progress?.id === draftSong.id ? progress : null;
 
   return (
     <div className="flex flex-col gap-2">
@@ -387,7 +448,7 @@ export default function PromptMusicPicker({
                 row({
                   key: "none",
                   selected: draft === "",
-                  onSelect: () => setDraft(""),
+                  onSelect: () => pickNonSong(""),
                   art: iconArt(<VolumeX size={18} />, "muted"),
                   title: "No song",
                   subtitle: "Writers pick their own",
@@ -397,7 +458,7 @@ export default function PromptMusicPicker({
                 row({
                   key: "current",
                   selected: draft === value,
-                  onSelect: () => setDraft(value),
+                  onSelect: () => pickNonSong(value),
                   art: iconArt(<Music2 size={18} />, "violet"),
                   title: "Current song",
                   subtitle: "No longer in the library",
@@ -406,7 +467,7 @@ export default function PromptMusicPicker({
                 row({
                   key: String(song.id),
                   selected: draft === String(song.id),
-                  onSelect: () => setDraft(String(song.id)),
+                  onSelect: () => pickSong(song),
                   art: songArt(song, "md"),
                   title: song.name,
                   subtitle:
@@ -425,6 +486,78 @@ export default function PromptMusicPicker({
               </p>
             )}
           </div>
+
+          {/* Now playing — the picked song, just above the footer */}
+          {draftSong && (
+            <div className="shrink-0 border-t border-light-gray px-5 pt-5 pb-4 sm:px-7">
+              <div className="flex flex-row" aria-label="Selected song player">
+                {coverSrc(draftSong.albumArt) ? (
+                  <img
+                    src={coverSrc(draftSong.albumArt)!}
+                    alt="music cover"
+                    className="h-[65px] w-[65px] shrink-0 rounded-tl-[4px] rounded-bl-[4px] object-cover object-center"
+                  />
+                ) : (
+                  <span className="flex h-[65px] w-[65px] shrink-0 items-center justify-center rounded-tl-[4px] rounded-bl-[4px] bg-light-violet text-violet">
+                    <Music2 size={22} />
+                  </span>
+                )}
+                <div className="relative flex min-w-0 flex-1 justify-between gap-3 rounded-tr-[4px] rounded-br-[4px] bg-violet-4 px-[20px]">
+                  <button
+                    type="button"
+                    onClick={() => pickNonSong("")}
+                    aria-label="Clear selected song"
+                    title="Clear selected song"
+                    className="absolute -right-3 -top-3 cursor-pointer rounded-full text-red focus:outline-none focus-visible:ring-2 focus-visible:ring-red/30"
+                  >
+                    <CloseIcon width={23} height={23} />
+                  </button>
+                  <div className="absolute bottom-0 left-0 h-[6px] w-full overflow-hidden rounded-br-[4px] bg-violet-2">
+                    <div
+                      className="h-full bg-violet-3 transition-all"
+                      style={{
+                        width: `${
+                          draftProgress && draftProgress.duration > 0
+                            ? Math.min(
+                                100,
+                                (draftProgress.current /
+                                  draftProgress.duration) *
+                                  100,
+                              )
+                            : 0
+                        }%`,
+                      }}
+                    />
+                  </div>
+                  <div className="flex min-w-0 flex-col justify-center">
+                    <p className="truncate text-[14px] font-medium text-dark-violet">
+                      {draftSong.artist
+                        ? `${draftSong.name} - ${draftSong.artist}`
+                        : draftSong.name}
+                    </p>
+                    <span className="text-[12px] font-medium text-gray-8 tabular-nums">
+                      {formatTime(draftProgress?.current ?? 0)} /{" "}
+                      {formatTime(
+                        draftProgress?.duration ?? draftSong.length ?? 0,
+                      )}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => togglePreview(draftSong)}
+                    aria-label={`${draftPlaying ? "Pause" : "Play"} selected song: ${draftSong.name}`}
+                    className="flex shrink-0 cursor-pointer items-center text-dark-violet focus:outline-none focus-visible:ring-2 focus-visible:ring-violet/30"
+                  >
+                    {draftPlaying ? (
+                      <Pause size={26} stroke="none" className="fill-current" />
+                    ) : (
+                      <PlayIcon width={18} height={18} />
+                    )}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Footer */}
           <div className="shrink-0 flex flex-col gap-3 border-t border-light-gray bg-white px-5 pt-4 pb-[max(16px,env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-between sm:px-7">

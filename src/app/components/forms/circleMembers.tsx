@@ -7,7 +7,7 @@ import { Check, Search } from "lucide-react";
 import { toast } from "sonner";
 import { SheetTitle } from "@/components/ui/sheet";
 import VioletButton from "../buttons/VioletButton";
-import { Group } from "@/types/group";
+import { CirclePerson, Group } from "@/types/group";
 import { addGroupMembers } from "@/lib/api/group";
 import {
   FollowUser,
@@ -22,6 +22,12 @@ interface CircleMembersProps {
    * nobody was picked (a circle may have no members). */
   onDone: () => void;
   onCancel: () => void;
+  /**
+   * Editing an existing circle: the people already in it. They start ticked,
+   * stay listed even if they don't follow you, and unticking one removes
+   * them on Done. Left out, the circle is new and starts empty.
+   */
+  initialMembers?: CirclePerson[];
 }
 
 const avatarSrc = (picture?: string | null) =>
@@ -122,12 +128,18 @@ export default function CircleMembers({
   group,
   onDone,
   onCancel,
+  initialMembers,
 }: CircleMembersProps) {
+  const isEditing = initialMembers !== undefined;
+  const initialIds = useMemo(
+    () => (initialMembers ?? []).map((m) => m.id),
+    [initialMembers],
+  );
   const [followers, setFollowers] = useState<FollowUser[]>([]);
   const [referrer, setReferrer] = useState<FollowUser | null>(null);
   const [loadingFollowers, setLoadingFollowers] = useState(true);
   const [loadError, setLoadError] = useState(false);
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [selectedIds, setSelectedIds] = useState<number[]>(initialIds);
   const [query, setQuery] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -163,14 +175,21 @@ export default function CircleMembers({
     };
   }, []);
 
-  // The referrer first (once, even if they already follow you), then followers.
-  const people = useMemo(
-    () =>
-      referrer
-        ? [referrer, ...followers.filter((u) => u.id !== referrer.id)]
-        : followers,
-    [followers, referrer],
-  );
+  // The referrer first (once, even if they already follow you), then
+  // followers, then anyone already in the circle who is neither.
+  const people = useMemo(() => {
+    const list: FollowUser[] = referrer
+      ? [referrer, ...followers.filter((u) => u.id !== referrer.id)]
+      : [...followers];
+    const seen = new Set(list.map((u) => u.id));
+    for (const member of initialMembers ?? []) {
+      if (!seen.has(member.id)) {
+        seen.add(member.id);
+        list.push(member);
+      }
+    }
+    return list;
+  }, [followers, referrer, initialMembers]);
 
   const q = query.trim().toLowerCase();
   const { selected, suggested } = useMemo(() => {
@@ -196,7 +215,11 @@ export default function CircleMembers({
     ]);
 
   const handleDone = async () => {
-    if (selectedIds.length === 0) {
+    const unchanged = isEditing
+      ? selectedIds.length === initialIds.length &&
+        selectedIds.every((id) => initialIds.includes(id))
+      : selectedIds.length === 0;
+    if (unchanged) {
       onDone();
       return;
     }
@@ -205,14 +228,18 @@ export default function CircleMembers({
       setError(null);
       await addGroupMembers(group.id, selectedIds);
       toast.success(
-        `${selectedIds.length} ${selectedIds.length === 1 ? "person" : "people"} added to ${group.name}`,
+        isEditing
+          ? `${group.name} members updated`
+          : `${selectedIds.length} ${selectedIds.length === 1 ? "person" : "people"} added to ${group.name}`,
       );
       onDone();
     } catch (err: unknown) {
       setError(
         axios.isAxiosError(err) && err.response?.data?.message
           ? err.response.data.message
-          : "Could not add people to the circle. Please try again.",
+          : isEditing
+            ? "Could not update the circle. Please try again."
+            : "Could not add people to the circle. Please try again.",
       );
     } finally {
       setSaving(false);

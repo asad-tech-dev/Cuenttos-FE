@@ -162,6 +162,68 @@ describe("PromptMusicPicker", () => {
     expect(pause).toHaveBeenCalled();
   });
 
+  it("plays a song as soon as it's picked, in a player above the footer", async () => {
+    await render();
+    await click(buttonWithText("Select music")!);
+    expect(byLabel("Selected song player")).toBeNull();
+    await click(radio("Jingle"));
+    expect(play).toHaveBeenCalledTimes(1);
+    const player = byLabel("Selected song player")!;
+    expect(player).not.toBeNull();
+    expect(player.textContent).toContain("Jingle - Santa Band");
+    expect(player.textContent).toContain("0:00 / 2:00");
+    expect(byLabel("Pause selected song: Jingle")).not.toBeNull();
+    // The player sits between the song list and the footer.
+    const footer = buttonWithText("Done")!.closest("div.shrink-0")!;
+    expect(
+      player.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    // Picking it again doesn't restart it.
+    await click(radio("Jingle"));
+    expect(play).toHaveBeenCalledTimes(1);
+  });
+
+  it("pauses and resumes from the player without dropping the pick", async () => {
+    await render();
+    await click(buttonWithText("Select music")!);
+    await click(radio("Jingle"));
+    await click(byLabel("Pause selected song: Jingle")!);
+    expect(pause).toHaveBeenCalled();
+    expect(byLabel("Play selected song: Jingle")).not.toBeNull();
+    expect(radio("Jingle").getAttribute("aria-checked")).toBe("true");
+    await click(byLabel("Play selected song: Jingle")!);
+    expect(play).toHaveBeenCalledTimes(2);
+    await click(buttonWithText("Done")!);
+    expect(onChange).toHaveBeenCalledWith("7");
+  });
+
+  it("switching the pick plays the new song; No song or clearing stops it", async () => {
+    await render();
+    await click(buttonWithText("Select music")!);
+    await click(radio("Calm Piano"));
+    await click(radio("Jingle"));
+    expect(play).toHaveBeenCalledTimes(2);
+    expect(byLabel("Selected song player")!.textContent).toContain("Jingle");
+    pause.mockClear();
+    await click(radio("No song"));
+    expect(pause).toHaveBeenCalled();
+    expect(byLabel("Selected song player")).toBeNull();
+    await click(radio("Calm Piano"));
+    pause.mockClear();
+    await click(byLabel("Clear selected song")!);
+    expect(pause).toHaveBeenCalled();
+    expect(byLabel("Selected song player")).toBeNull();
+    expect(radio("No song").getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("shows the current song's player, not playing, when the drawer opens", async () => {
+    await render({ value: "3" });
+    await click(buttonWithText("Change")!);
+    expect(byLabel("Selected song player")!.textContent).toContain("Calm Piano");
+    expect(byLabel("Play selected song: Calm Piano")).not.toBeNull();
+    expect(play).not.toHaveBeenCalled();
+  });
+
   it("previews the chosen song from the form", async () => {
     await render({ value: "3" });
     await click(byLabel("Play preview: Calm Piano")!);

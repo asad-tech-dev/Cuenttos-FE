@@ -52,6 +52,12 @@ export const WALKTHROUGH_STEPS: WalkthroughStep[] = [
     body: "See what's trending and every Cuentto your circles have shared with you.",
   },
   {
+    id: "circles",
+    target: "nav-circles",
+    title: "Circles",
+    body: "Create circles for the people closest to you, and find the circles others have added you to under Joined.",
+  },
+  {
     id: "saved",
     target: "nav-saved",
     title: "Saved",
