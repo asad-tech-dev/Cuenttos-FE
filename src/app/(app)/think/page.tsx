@@ -413,7 +413,9 @@ function ThinkPage() {
                   aria-pressed={selectedMoodId === "all"}
                   onClick={() => setSelectedMoodId("all")}
                 >
-                  All
+                  <span>
+                    <span aria-hidden>✨</span> Top
+                  </span>
                 </MoodPill>
                 {moods.map((mood) => (
                   <MoodPill
@@ -431,7 +433,7 @@ function ThinkPage() {
           {gridGroups.length > 0 && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {gridGroups.flatMap((group) => {
-                // "All" previews each group with its first answerable
+                // "Top" previews each group with its first answerable
                 // question; a mood tab lists every one of them.
                 const answerable = validQuestions(group.questions);
                 const questions =
