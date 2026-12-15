@@ -28,6 +28,8 @@ export interface Cuentto {
     id?: number;
     title: string;
     color: string;
+    accentColor?: string;
+    textColor?: string;
   };
   user: {
     id: number;
@@ -65,6 +67,8 @@ export interface FeaturedCuentto {
   mood: {
     title: string;
     color: string;
+    accentColor?: string;
+    textColor?: string;
   };
   user: {
     id: number;

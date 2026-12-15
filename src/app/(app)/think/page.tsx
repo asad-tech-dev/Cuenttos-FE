@@ -19,6 +19,9 @@ import { getCurrentUserId, getCurrentUsername } from "@/lib/api/auth";
 import { fetchUserProfile } from "@/lib/api/profile";
 import CustomToast from "@/app/components/toasts/toast";
 import ClampedText from "@/app/components/ui/ClampedText";
+import MoodPill from "@/app/components/ui/cuenttos/MoodPill";
+import { Mood } from "@/types/mood";
+import { getMoodPalette } from "@/lib/moodPalette";
 
 // Fallback pick, used only when the backend can't tell us what today's prompt
 // is. Derives it deterministically from today's date — stable all day,
@@ -33,76 +36,6 @@ function dailyIndex(dateKey: string, length: number): number {
   }
   return hash % length;
 }
-
-function hexToRgb(hex: string): [number, number, number] | null {
-  const match = hex.replace("#", "").match(/^([0-9a-f]{6})$/i);
-  if (!match) return null;
-  const int = parseInt(match[1], 16);
-  return [(int >> 16) & 255, (int >> 8) & 255, int & 255];
-}
-
-function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
-  r /= 255;
-  g /= 255;
-  b /= 255;
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  let h = 0;
-  let s = 0;
-  const l = (max + min) / 2;
-  if (max !== min) {
-    const d = max - min;
-    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-    switch (max) {
-      case r:
-        h = (g - b) / d + (g < b ? 6 : 0);
-        break;
-      case g:
-        h = (b - r) / d + 2;
-        break;
-      default:
-        h = (r - g) / d + 4;
-    }
-    h /= 6;
-  }
-  return [h * 360, s * 100, l * 100];
-}
-
-function hslToHex(h: number, s: number, l: number): string {
-  s /= 100;
-  l /= 100;
-  const c = (1 - Math.abs(2 * l - 1)) * s;
-  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
-  const m = l - c / 2;
-  let r = 0;
-  let g = 0;
-  let b = 0;
-  if (h < 60) [r, g, b] = [c, x, 0];
-  else if (h < 120) [r, g, b] = [x, c, 0];
-  else if (h < 180) [r, g, b] = [0, c, x];
-  else if (h < 240) [r, g, b] = [0, x, c];
-  else if (h < 300) [r, g, b] = [x, 0, c];
-  else [r, g, b] = [c, 0, x];
-  const toHex = (v: number) =>
-    Math.round((v + m) * 255)
-      .toString(16)
-      .padStart(2, "0");
-  return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
-}
-
-// Mood colors are admin-set and often pastel/near-white — fine as a soft
-// background wash, but unreadable as text/icon foreground. Clamps lightness
-// so every mood stays legible while keeping its hue (colors already dark
-// enough pass through unchanged).
-function readableAccent(hex: string, maxLightness = 42): string {
-  const rgb = hexToRgb(hex);
-  if (!rgb) return hex;
-  const [h, s, l] = rgbToHsl(...rgb);
-  if (l <= maxLightness) return hex;
-  return hslToHex(h, s, maxLightness);
-}
-
-type Mood = { id: number; title: string; color: string };
 
 // What the Challenge card showed before it was admin-managed. Still rendered
 // when /api/think/today can't be reached, so a backend blip degrades to the
@@ -221,11 +154,13 @@ function ThinkPage() {
         byId.set(g.mood.id, {
           id: g.mood.id,
           title: g.mood.title ?? "",
-          color: g.mood.color ?? "#5D4DBE",
+          color: g.mood.color ?? "",
+          accentColor: g.mood.accentColor,
+          textColor: g.mood.textColor,
         });
       }
     });
-    return Array.from(byId.values());
+    return Array.from(byId.values()).sort((a, b) => a.id - b.id);
   }, [groups]);
 
   // An admin-written prompt for today, resolved server-side, always wins; it
@@ -472,40 +407,22 @@ function ThinkPage() {
               <p className="text-dark-gray text-[12px] font-semibold tracking-[0.12em] uppercase">
                 Explore by Mood
               </p>
-              <div className="flex flex-row items-center gap-2 overflow-x-auto pb-1">
-                <button
-                  type="button"
+              <div className="flex flex-row items-center gap-2 overflow-x-auto md:flex-wrap md:overflow-visible pb-1">
+                <MoodPill
+                  selected={selectedMoodId === "all"}
+                  aria-pressed={selectedMoodId === "all"}
                   onClick={() => setSelectedMoodId("all")}
-                  className={`shrink-0 h-[36px] px-4 rounded-full text-[13px] font-medium cursor-pointer transition-colors ${
-                    selectedMoodId === "all"
-                      ? "bg-violet text-white"
-                      : "bg-gray-6 text-subtle-black"
-                  }`}
                 >
-                  <span aria-hidden>✨</span> Top
-                </button>
+                  All
+                </MoodPill>
                 {moods.map((mood) => (
-                  <button
+                  <MoodPill
                     key={mood.id}
-                    type="button"
+                    mood={mood}
+                    selected={selectedMoodId === mood.id}
+                    aria-pressed={selectedMoodId === mood.id}
                     onClick={() => setSelectedMoodId(mood.id)}
-                    className={`shrink-0 inline-flex items-center gap-2 h-[36px] px-4 rounded-full text-[13px] font-medium whitespace-nowrap cursor-pointer transition-colors ${
-                      selectedMoodId === mood.id
-                        ? "bg-violet text-white"
-                        : "bg-gray-6 text-subtle-black"
-                    }`}
-                  >
-                    <span
-                      className="w-2 h-2 rounded-full shrink-0"
-                      style={{
-                        backgroundColor:
-                          selectedMoodId === mood.id
-                            ? "#fff"
-                            : readableAccent(mood.color),
-                      }}
-                    />
-                    {mood.title}
-                  </button>
+                  />
                 ))}
               </div>
             </div>
@@ -514,7 +431,7 @@ function ThinkPage() {
           {gridGroups.length > 0 && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {gridGroups.flatMap((group) => {
-                // "Top" previews each group with its first answerable
+                // "All" previews each group with its first answerable
                 // question; a mood tab lists every one of them.
                 const answerable = validQuestions(group.questions);
                 const questions =
@@ -522,15 +439,15 @@ function ThinkPage() {
                     ? answerable.slice(0, 1)
                     : answerable;
                 if (questions.length === 0) return [];
-                const color = group.mood?.color || "#5D4DBE";
-                const accent = readableAccent(color);
+                const palette = getMoodPalette(group.mood);
+                const accent = palette.text;
                 // One card per shown question, each keeping the group's
                 // title, mood color, and share / start-writing actions.
                 return questions.map((question, index) => (
                   <div
                     key={`${group.id}-${question.id ?? index}`}
                     className="relative flex flex-col justify-between gap-6 rounded-[20px] border border-black/[0.06] p-5 min-h-[150px]"
-                    style={{ backgroundColor: `${color}26` }}
+                    style={{ backgroundColor: palette.background }}
                   >
                     <div className="flex flex-col gap-2">
                       <ClampedText

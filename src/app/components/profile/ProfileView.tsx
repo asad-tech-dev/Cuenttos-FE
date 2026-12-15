@@ -26,8 +26,10 @@ import {
 } from "lucide-react";
 import CustomToast from "@/app/components/toasts/toast";
 import CuenttoFeedCard from "@/app/components/ui/cuenttos/cuenttoFeedCard";
+import MoodPill from "@/app/components/ui/cuenttos/MoodPill";
 import { SkeletonCuenttoFeed } from "@/app/components/skeletons/CuenttoFeed";
 import { Cuentto } from "@/types/cuentto";
+import { Mood } from "@/types/mood";
 import { fetchMyCuenttos, fetchVisibleCuenttosOf } from "@/lib/api/cuentto";
 import {
   fetchUserProfile,
@@ -284,17 +286,14 @@ export default function ProfileView({ userId: viewedUserId }: { userId?: number 
 
   // Mood filters for Cuenttos (About tab)
   const availableMoods = useMemo(() => {
-    const seen = new Map<
-      number,
-      { id: number; title: string; color: string }
-    >();
+    const seen = new Map<number, Mood>();
     for (const c of myCuenttos) {
       const m = c.mood;
       if (m?.id != null && !seen.has(m.id)) {
-        seen.set(m.id, { id: m.id, title: m.title, color: m.color });
+        seen.set(m.id, { ...m, id: m.id });
       }
     }
-    return Array.from(seen.values());
+    return Array.from(seen.values()).sort((a, b) => a.id - b.id);
   }, [myCuenttos]);
 
   const filteredCuenttos = useMemo(() => {
@@ -640,58 +639,27 @@ export default function ProfileView({ userId: viewedUserId }: { userId?: number 
                 <div
                   role="tablist"
                   aria-label="Filter cuenttos by mood"
-                  className="flex flex-nowrap items-center gap-2 overflow-x-auto hide-scrollbar w-full py-1"
+                  className="flex flex-nowrap items-center gap-2 overflow-x-auto md:flex-wrap md:overflow-visible hide-scrollbar w-full py-1"
                   style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
                 >
-                  <motion.button
-                    type="button"
+                  <MoodPill
                     role="tab"
+                    selected={selectedMoodId == null}
                     aria-selected={selectedMoodId == null}
                     onClick={() => setSelectedMoodId(null)}
-                    whileHover={{ y: -1 }}
-                    whileTap={{ scale: 0.95 }}
-                    className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 sm:px-4 py-1.5 text-[11px] sm:text-[12px] font-semibold transition-all duration-150 cursor-pointer ${
-                      selectedMoodId == null
-                        ? "border-violet bg-violet text-white"
-                        : "border-violet/70 bg-white text-violet hover:border-violet"
-                    }`}
                   >
                     All
-                  </motion.button>
-                  {availableMoods.map((mood) => {
-                    const isActive = selectedMoodId === mood.id;
-                    const moodColor = mood.color || "#5D4DBE";
-                    return (
-                      <motion.button
-                        key={mood.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        onClick={() => setSelectedMoodId(mood.id)}
-                        whileHover={{ y: -1 }}
-                        whileTap={{ scale: 0.95 }}
-                        className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 sm:px-4 py-1.5 text-[11px] sm:text-[12px] font-semibold transition-all duration-150 cursor-pointer ${
-                          isActive
-                            ? "border-transparent text-subtle-black"
-                            : "bg-white hover:opacity-90"
-                        }`}
-                        style={
-                          isActive
-                            ? {
-                                backgroundColor: moodColor,
-                                borderColor: moodColor,
-                              }
-                            : {
-                                borderColor: moodColor,
-                                color: "gray",
-                                backgroundColor: moodColor,
-                              }
-                        }
-                      >
-                        {mood.title}
-                      </motion.button>
-                    );
-                  })}
+                  </MoodPill>
+                  {availableMoods.map((mood) => (
+                    <MoodPill
+                      key={mood.id}
+                      role="tab"
+                      mood={mood}
+                      selected={selectedMoodId === mood.id}
+                      aria-selected={selectedMoodId === mood.id}
+                      onClick={() => setSelectedMoodId(mood.id)}
+                    />
+                  ))}
                 </div>
 
                 <AnimatePresence mode="wait">

@@ -659,6 +659,10 @@ export default function CuenttoForm({
     if (match) {
       setSelectedMood(match.title);
       setValue("moodId", match.id);
+    } else if (targetId) {
+      // The saved mood no longer exists (e.g. an old draft): ask for a new one
+      // rather than publishing with an id the API would reject.
+      setValue("moodId", 0);
     }
   }, [initialData, moods, setValue]);
 

@@ -1,3 +1,5 @@
+import { Mood } from "./mood";
+
 export interface Question {
   id?: number;
   text: string;
@@ -19,7 +21,7 @@ export interface QuestionGroup {
   // reason as slug above (older backend responses won't have it yet).
   shareLink?: string;
   moodId?: number | null;
-  mood?: { id: number; title?: string; color?: string } | null;
+  mood?: (Partial<Mood> & { id: number }) | null;
   questions?: Question[];
   isActive?: boolean;
   createdBy?: number;

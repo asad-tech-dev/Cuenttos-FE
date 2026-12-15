@@ -21,6 +21,7 @@ import { Cuentto } from "@/types/cuentto";
 import { getCurrentUserId } from "@/lib/api/auth";
 import { deleteCuentto } from "@/lib/api/cuentto";
 import { getCuenttoPath } from "@/lib/cuenttoLink";
+import { getMoodPalette } from "@/lib/moodPalette";
 import { isPubliclyShareable, shareCuentto } from "@/lib/shareCuentto";
 import CuenttoVisibilityTag, { TAG_SURFACE } from "./CuenttoVisibilityTag";
 
@@ -37,6 +38,7 @@ const CuenttoFeedCard: React.FC<CuenttoFeedCardProps> = ({
     ? formatDistanceToNow(new Date(cuentto.createdAt), { addSuffix: true })
     : "Unknown time";
 
+  const moodPalette = getMoodPalette(cuentto.mood);
   const isOwnCuentto = getCurrentUserId() === cuentto.user.id;
   const router = useRouter();
 
@@ -199,8 +201,11 @@ const CuenttoFeedCard: React.FC<CuenttoFeedCardProps> = ({
         <div className="flex flex-wrap items-center gap-2">
           {cuentto.mood?.title && (
             <span
-              className="self-start rounded-full px-3 py-1 text-[12px] font-medium text-black"
-              style={{ backgroundColor: cuentto.mood.color || "#EEEAFE" }}
+              className="self-start rounded-full px-3 py-1 text-[12px] font-medium"
+              style={{
+                backgroundColor: moodPalette.background,
+                color: moodPalette.text,
+              }}
             >
               {cuentto.mood.title}
             </span>

@@ -1,8 +1,15 @@
 "use client";
 
 import { Cuentto } from "@/types/cuentto";
+import MoodPill from "./MoodPill";
 
-export type MoodOption = { key: string; title: string; color: string };
+export type MoodOption = {
+  key: string;
+  title: string;
+  color: string;
+  accentColor?: string;
+  textColor?: string;
+};
 
 // Moods can come without an id on older payloads, so fall back to the title.
 export const moodKeyOf = (mood?: Cuentto["mood"] | null): string | null =>
@@ -23,11 +30,19 @@ export const moodsFromCuenttos = (cuenttos: Cuentto[]): MoodOption[] => {
       id: mood.id ?? Number.MAX_SAFE_INTEGER,
       title: mood.title,
       color: mood.color || "#EEEAFE",
+      accentColor: mood.accentColor,
+      textColor: mood.textColor,
     });
   }
   return [...byKey.values()]
     .sort((a, b) => a.id - b.id || a.title.localeCompare(b.title))
-    .map(({ key, title, color }) => ({ key, title, color }));
+    .map(({ key, title, color, accentColor, textColor }) => ({
+      key,
+      title,
+      color,
+      accentColor,
+      textColor,
+    }));
 };
 
 // Bring a tapped chip fully into view when it's half off-screen in the
@@ -38,13 +53,6 @@ const revealChip = (chip: HTMLElement) =>
     block: "nearest",
     inline: "nearest",
   });
-
-// Selected chip: a brand-violet ring set just outside the pill with a white
-// gap, so the mood colour stays intact and the selection reads clearly.
-const selectedRing = "ring-1 ring-offset-white";
-
-const chipBase =
-  "h-[34px] px-4 inline-flex items-center rounded-full text-[13px] whitespace-nowrap shrink-0 cursor-pointer select-none transition-all duration-150 active:scale-95 hover:brightness-95";
 
 /**
  * Mood chips ("All" + one per mood), mirroring the mobile app's feed filter.
@@ -67,37 +75,29 @@ export default function MoodFilter({
       aria-label="Filter by mood"
       className="flex flex-row gap-2 overflow-x-auto hide-scrollbar md:flex-wrap md:overflow-visible -mx-1.5 px-1.5 py-1.5"
     >
-      <button
-        type="button"
+      <MoodPill
+        selected={selectedKey === null}
         aria-pressed={selectedKey === null}
         onClick={(e) => {
           revealChip(e.currentTarget);
           onSelect(null);
         }}
-        className={`${chipBase} bg-violet text-white ${
-          selectedKey === null ? `font-semibold ${selectedRing}` : "font-medium"
-        }`}
       >
         All
-      </button>
+      </MoodPill>
       {moods.map((mood) => {
         const isSelected = selectedKey === mood.key;
         return (
-          <button
+          <MoodPill
             key={mood.key}
-            type="button"
+            mood={mood}
+            selected={isSelected}
             aria-pressed={isSelected}
             onClick={(e) => {
               revealChip(e.currentTarget);
               onSelect(isSelected ? null : mood.key);
             }}
-            className={`${chipBase} text-black ${
-              isSelected ? `font-semibold ${selectedRing}` : "font-medium"
-            }`}
-            style={{ backgroundColor: mood.color }}
-          >
-            {mood.title}
-          </button>
+          />
         );
       })}
     </div>
