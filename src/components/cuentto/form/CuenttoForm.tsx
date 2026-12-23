@@ -180,6 +180,7 @@ export default function CuenttoForm({
         timerReady={challenge.challengeReady}
         secondsLeft={challenge.challengeSecondsLeft}
         durationField={register("duration")}
+        control={control}
       >
         <MusicSheet
           open={isSheetOpen}

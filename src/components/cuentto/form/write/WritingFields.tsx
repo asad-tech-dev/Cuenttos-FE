@@ -64,6 +64,8 @@ export default function WritingFields({
                 branding: false,
                 highlight_on_focus: false,
                 height: 300,
+                // Fixed size: no drag handle in the editor's corner.
+                resize: false,
                 menubar: false,
                 placeholder:
                   "Start typing here (Doesn’t have to be a large cuentto)",
