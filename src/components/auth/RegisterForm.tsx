@@ -8,6 +8,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Checkbox } from "@radix-ui/react-checkbox";
 import VioletButton from "@/components/buttons/VioletButton";
+import { showToast } from "@/components/toasts/AppToast";
 import { RegisterFormData,registerSchema } from "@/lib/schemas/auth";
 import { registerUser, loginUser, storeToken, storeIsAdmin } from "@/lib/api/auth";
 import { isSafeRedirectPath } from "@/lib/safeRedirect";
@@ -18,10 +19,17 @@ export default function RegisterForm() {
   const {
     register,
     handleSubmit,
+    clearErrors,
     formState: { errors },
     setValue,
     watch,
-  } = useForm<RegisterFormData>({ resolver: zodResolver(registerSchema), mode: "onChange" });
+  } = useForm<RegisterFormData>({
+    resolver: zodResolver(registerSchema),
+    // Validation messages appear only when Create Account is clicked, never
+    // while typing. Editing a field hides its message until the next click.
+    mode: "onSubmit",
+    reValidateMode: "onSubmit",
+  });
 
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -68,10 +76,22 @@ export default function RegisterForm() {
         redirect ? `/login?redirect=${encodeURIComponent(redirect)}` : "/interest",
       );
     } catch (err: unknown) {
-      if (axios.isAxiosError(err)) {
-        setError(
-          err.response?.data?.message || "Signup failed. Please try again."
-        );
+      if (
+        axios.isAxiosError(err) &&
+        err.response &&
+        err.response.status >= 400
+      ) {
+        // The API answered with an error (4xx/5xx, e.g. email or username
+        // already taken): show its message in a toast instead of inline.
+        showToast({
+          variant: "error",
+          title: "Registration failed",
+          description:
+            err.response.data?.message || "Signup failed. Please try again.",
+        });
+      } else if (axios.isAxiosError(err)) {
+        // No response at all (e.g. offline): keep the inline message.
+        setError("Signup failed. Please try again.");
       } else {
         setError("An unexpected error occurred. Please try again.");
       }
@@ -87,7 +107,9 @@ export default function RegisterForm() {
       className="flex flex-col w-full gap-4"
     >
       <input
-        {...register("username")}
+        {...register("username", {
+          onChange: () => clearErrors("username"),
+        })}
         placeholder="Username"
         className="border border-white border-[1px] text-[16px] text-white bg-none outline-none w-[360px] h-[56px] rounded-[8px] px-4 placeholder-white autofill-transparent"
       />
@@ -98,7 +120,7 @@ export default function RegisterForm() {
       )}
 
       <input
-        {...register("email")}
+        {...register("email", { onChange: () => clearErrors("email") })}
         placeholder="Email"
         className="border border-white border-[1px] text-[16px] text-white bg-none outline-none w-[360px] h-[56px] rounded-[8px] px-4 placeholder-white autofill-transparent"
       />
@@ -108,7 +130,9 @@ export default function RegisterForm() {
 
       <div className="relative w-[360px]">
         <input
-          {...register("password")}
+          {...register("password", {
+            onChange: () => clearErrors("password"),
+          })}
           type={showPassword ? "text" : "password"}
           placeholder="Password"
           className="border border-white border-[1px] text-[16px] text-white bg-none outline-none w-[360px] h-[56px] rounded-[8px] px-4 placeholder-white autofill-transparent"
@@ -133,7 +157,10 @@ export default function RegisterForm() {
           className="peer w-[20px] h-[20px] flex justify-center items-center border-[1px] border-white rounded-[4px] text-transparent cursor-pointer
              data-[state=checked]:bg-white data-[state=checked]:text-[20px] data-[state=checked]:text-violet"
           checked={watch("terms") || false}
-          onCheckedChange={(checked) => setValue("terms", checked === true)}
+          onCheckedChange={(checked) => {
+            setValue("terms", checked === true);
+            clearErrors("terms");
+          }}
         >
           <Check />
         </Checkbox>
