@@ -89,7 +89,7 @@ export default function RegisterForm() {
       <input
         {...register("username")}
         placeholder="Username"
-        className="border border-white border-[1px] text-[16px] text-white bg-none outline-none w-[360px] h-[56px] rounded-[8px] px-4 placeholder-white"
+        className="border border-white border-[1px] text-[16px] text-white bg-none outline-none w-[360px] h-[56px] rounded-[8px] px-4 placeholder-white autofill-transparent"
       />
       {errors.username && (
         <p className="text-red-400 text-left w-full">
@@ -100,7 +100,7 @@ export default function RegisterForm() {
       <input
         {...register("email")}
         placeholder="Email"
-        className="border border-white border-[1px] text-[16px] text-white bg-none outline-none w-[360px] h-[56px] rounded-[8px] px-4 placeholder-white"
+        className="border border-white border-[1px] text-[16px] text-white bg-none outline-none w-[360px] h-[56px] rounded-[8px] px-4 placeholder-white autofill-transparent"
       />
       {errors.email && (
         <p className="text-red-400 text-left w-full">{errors.email.message}</p>
@@ -111,7 +111,7 @@ export default function RegisterForm() {
           {...register("password")}
           type={showPassword ? "text" : "password"}
           placeholder="Password"
-          className="border border-white border-[1px] text-[16px] text-white bg-none outline-none w-[360px] h-[56px] rounded-[8px] px-4 placeholder-white"
+          className="border border-white border-[1px] text-[16px] text-white bg-none outline-none w-[360px] h-[56px] rounded-[8px] px-4 placeholder-white autofill-transparent"
         />
         <button
           type="button"
