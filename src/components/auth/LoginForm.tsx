@@ -2,6 +2,7 @@
 import axios from "axios";
 import VioletButton from "@/components/buttons/VioletButton";
 import DisableableLink from "@/components/common/DisableableLink";
+import { showToast } from "@/components/toasts/AppToast";
 import { useSyncAuthPending } from "@/contexts/AuthPendingContext";
 
 import { useForm } from "react-hook-form";
@@ -40,7 +41,9 @@ export default function LoginForm() {
   useSyncAuthPending(loading);
   // Idle links keep their exact original classes; while signing in they
   // look and behave disabled.
-  const linkCursor = loading ? "cursor-not-allowed opacity-50" : "cursor-pointer";
+  const linkCursor = loading
+    ? "cursor-not-allowed opacity-50"
+    : "cursor-pointer";
 
   // Someone who is still signed in (e.g. reopening the site after closing the
   // tab) is sent straight on by SessionRestoreGate on the login page, which
@@ -59,10 +62,22 @@ export default function LoginForm() {
         router.push(redirect || "/share");
       }
     } catch (err: unknown) {
-      if (axios.isAxiosError(err)) {
-        setError(
-          err.response?.data?.message || "Login failed. Please try again."
-        );
+      if (
+        axios.isAxiosError(err) &&
+        err.response &&
+        err.response.status >= 400
+      ) {
+        // The API answered with an error (4xx/5xx, e.g. unknown email or wrong
+        // password): show its message in a toast instead of under the inputs.
+        showToast({
+          variant: "error",
+          title: "Sign in failed",
+          description:
+            err.response.data?.message || "Login failed. Please try again.",
+        });
+      } else if (axios.isAxiosError(err)) {
+        // No response at all (e.g. offline): keep the inline message.
+        setError("Login failed. Please try again.");
       } else {
         setError("An unexpected error occurred. Please try again.");
       }

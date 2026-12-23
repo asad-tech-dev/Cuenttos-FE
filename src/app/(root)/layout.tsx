@@ -1,5 +1,4 @@
 import OnboardHeader from "@/components/layout/OnboardHeader";
-import { Toaster } from "@/components/ui/sonner";
 import { AuthPendingProvider } from "@/contexts/AuthPendingContext";
 import Image from "next/image";
 
@@ -32,7 +31,6 @@ export default function OnboardLayout({
           </main>
         </div>
       </AuthPendingProvider>
-      <Toaster />
     </div>
   );
 }
