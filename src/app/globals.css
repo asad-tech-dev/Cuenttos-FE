@@ -200,3 +200,30 @@ body {
   30% { opacity: 1; }
   100% { transform: translate(var(--spark-x), var(--spark-y)) scale(1); opacity: 0; }
 }
+
+/* Autofilled inputs keep their own background and white text instead of the
+   browser's autofill colours (e.g. on the dark Sign In screen). Browsers set
+   those colours with !important, so they can't be overridden directly:
+   - background-clip: text paints the autofill background only behind the
+     glyphs, where the white text fill covers it;
+   - the very long background transition holds the colour off as a fallback.
+   Kept as separate rules: a browser that doesn't know one of the selectors
+   would drop a combined rule entirely. */
+.autofill-transparent:-webkit-autofill,
+.autofill-transparent:-webkit-autofill:hover,
+.autofill-transparent:-webkit-autofill:focus,
+.autofill-transparent:-webkit-autofill:active {
+  -webkit-text-fill-color: #fff;
+  caret-color: #fff;
+  -webkit-background-clip: text;
+  background-clip: text;
+  transition: background-color 9999s ease-in-out 0s;
+}
+.autofill-transparent:autofill {
+  -webkit-text-fill-color: #fff;
+  caret-color: #fff;
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: none;
+  transition: background-color 9999s ease-in-out 0s;
+}

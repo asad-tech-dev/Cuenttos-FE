@@ -1,7 +1,8 @@
 "use client";
-import Link from "next/link";
 import axios from "axios";
 import VioletButton from "@/components/buttons/VioletButton";
+import DisableableLink from "@/components/common/DisableableLink";
+import { useSyncAuthPending } from "@/contexts/AuthPendingContext";
 
 import { useForm } from "react-hook-form";
 import { useState } from "react";
@@ -30,6 +31,12 @@ export default function LoginForm() {
   const searchParams = useSearchParams();
   const rawRedirect = searchParams.get("redirect");
   const redirect = isSafeRedirectPath(rawRedirect) ? rawRedirect : null;
+
+  // While signing in, the header's Sign In / Register buttons are locked too.
+  useSyncAuthPending(loading);
+  // Idle links keep their exact original classes; while signing in they
+  // look and behave disabled.
+  const linkCursor = loading ? "cursor-not-allowed opacity-50" : "cursor-pointer";
 
   // Someone who is still signed in (e.g. reopening the site after closing the
   // tab) is sent straight on by SessionRestoreGate on the login page, which
@@ -68,7 +75,7 @@ export default function LoginForm() {
       <input
         {...register("email")}
         placeholder="Email"
-        className="border border-white text-white text-[16px] bg-none outline-none h-[56px] rounded-[8px] w-full px-4 placeholder-white"
+        className="border border-white text-white text-[16px] bg-none outline-none h-[56px] rounded-[8px] w-full px-4 placeholder-white autofill-transparent"
       />
       {errors.email && (
         <p className="text-red-400 text-left w-full">{errors.email.message}</p>
@@ -79,7 +86,7 @@ export default function LoginForm() {
           {...register("password")}
           type={showPassword ? "text" : "password"}
           placeholder="Password"
-          className="border border-white text-white bg-none outline-none text-[16px] h-[56px] rounded-[8px] w-full px-4 placeholder-white"
+          className="border border-white text-white bg-none outline-none text-[16px] h-[56px] rounded-[8px] w-full px-4 placeholder-white autofill-transparent"
         />
         <button
           type="button"
@@ -95,11 +102,13 @@ export default function LoginForm() {
         </p>
       )}
       {error && <p className="text-red-400 w-full text-left">{error}</p>}
-      <Link href="/forgot-password">
-        <p className="text-violet mt-[10px] text-[14px] font-medium w-full text-right cursor-pointer">
+      <DisableableLink href="/forgot-password" disabled={loading}>
+        <p
+          className={`text-violet mt-[10px] text-[14px] font-medium w-full text-right ${linkCursor}`}
+        >
           Forgot Your Password?
         </p>
-      </Link>
+      </DisableableLink>
       <div className="flex flex-row gap-4 mt-[16px]  justify-start">
         <VioletButton
           text="Sign In"
@@ -110,15 +119,16 @@ export default function LoginForm() {
       </div>
       <p className="text-white mt-[16px] text-[14px] font-normal w-full text-left">
         Don’t have an account?{" "}
-        <Link
+        <DisableableLink
+          disabled={loading}
           href={
             redirect
               ? `/register?redirect=${encodeURIComponent(redirect)}`
               : "/register"
           }
         >
-          <span className="text-violet cursor-pointer">Register here </span>
-        </Link>
+          <span className={`text-violet ${linkCursor}`}>Register here </span>
+        </DisableableLink>
       </p>
     </form>
   );

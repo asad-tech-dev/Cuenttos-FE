@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import TextButton from "@/components/buttons/TextButton";
+import OnboardHeaderActions from "@/components/layout/OnboardHeaderActions";
 
 export default function OnboardHeader({
   showButtons = true,
@@ -21,18 +21,7 @@ export default function OnboardHeader({
         </Link>
       </div>
 
-      {showButtons && (
-        <div className="flex flex-row gap-4 items-center justify-end">
-          <Link href="/login">
-            <TextButton text="Sign In" className="w-[68px] h-[40px]" />
-          </Link>
-          <Link href="/register">
-            <button className="w-[103px] h-[40px] text-violet border border-violet rounded-[8px] cursor-pointer text-[14px] font-medium justify-center items-center">
-              Register
-            </button>
-          </Link>
-        </div>
-      )}
+      {showButtons && <OnboardHeaderActions />}
     </div>
   );
 }
