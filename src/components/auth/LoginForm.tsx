@@ -123,13 +123,17 @@ export default function LoginForm() {
         </p>
       )}
       {error && <p className="text-red-400 w-full text-left">{error}</p>}
-      <DisableableLink href="/forgot-password" disabled={loading}>
-        <p
-          className={`text-violet mt-[10px] text-[14px] font-medium w-full text-right ${linkCursor}`}
+      {/* The link wraps only the text, so the empty space beside it on the
+          full-width row isn't clickable. */}
+      <p className="text-violet mt-[10px] text-[14px] font-medium w-full text-right">
+        <DisableableLink
+          href="/forgot-password"
+          disabled={loading}
+          className={linkCursor}
         >
           Forgot Your Password?
-        </p>
-      </DisableableLink>
+        </DisableableLink>
+      </p>
       <div className="flex flex-row gap-4 mt-[16px]  justify-start">
         <VioletButton
           text="Sign In"
