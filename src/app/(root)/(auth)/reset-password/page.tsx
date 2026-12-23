@@ -1,6 +1,6 @@
 "use client";
 import axios from "axios";
-import VioletButton from "@/app/components/buttons/VioletButton";
+import VioletButton from "@/components/buttons/VioletButton";
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -11,7 +11,7 @@ import { useRouter } from "next/navigation";
 import {
   resetPasswordSchema,
   ResetPasswordFormData,
-} from "@/lib/formSchemas/auth";
+} from "@/lib/schemas/auth";
 
 import { useState, Suspense, useEffect } from "react";
 

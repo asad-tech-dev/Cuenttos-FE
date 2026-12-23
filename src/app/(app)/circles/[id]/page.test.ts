@@ -25,17 +25,17 @@ vi.mock("next/link", () => ({
   default: ({ href, children, ...rest }: Record<string, unknown>) =>
     createElement("a", { href, ...rest }, children as React.ReactNode),
 }));
-vi.mock("@/HOC/checkAuth", () => ({
+vi.mock("@/components/auth/withAuth", () => ({
   default: <P,>(Component: P) => Component,
 }));
-vi.mock("@/app/components/skeletons/CuenttoFeed", () => ({
+vi.mock("@/components/skeletons/CuenttoFeedSkeleton", () => ({
   SkeletonCuenttoFeed: () => createElement("div"),
 }));
-vi.mock("@/app/components/ui/cuenttos/cuenttoFeedCard", () => ({
+vi.mock("@/components/cuentto/CuenttoFeedCard", () => ({
   default: ({ cuentto }: { cuentto: { id: number } }) =>
     createElement("div", { "data-testid": "feed-card" }, String(cuentto.id)),
 }));
-vi.mock("@/app/components/circles/CircleSheets", () => ({
+vi.mock("@/components/circles/CircleSheets", () => ({
   default: ({ state }: { state: { kind: string } | null }) =>
     createElement("div", { "data-testid": "sheet", "data-kind": state?.kind ?? "" }),
 }));

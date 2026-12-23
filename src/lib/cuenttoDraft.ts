@@ -1,4 +1,4 @@
-import { CuenttoCreateData } from "./formSchemas/cuentto";
+import { CuenttoCreateData } from "./schemas/cuentto";
 
 const DRAFT_KEY_PREFIX = "cuentto-draft:";
 

@@ -1,4 +1,4 @@
-import AppShell from "../components/AppShell";
+import AppShell from "@/components/layout/AppShell";
 import { Toaster } from "@/components/ui/sonner"
 
 // Route-group layout for the authenticated app shell. It must NOT render its

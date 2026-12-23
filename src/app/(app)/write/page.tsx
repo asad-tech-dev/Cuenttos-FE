@@ -1,5 +1,5 @@
 "use client";
-import checkAuth from "@/HOC/checkAuth";
+import withAuth from "@/components/auth/withAuth";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Sparkles, PenLine, Trash2, ChevronRight } from "lucide-react";
@@ -140,4 +140,4 @@ function WritePage() {
     </div>
   );
 }
-export default checkAuth(WritePage);
+export default withAuth(WritePage);

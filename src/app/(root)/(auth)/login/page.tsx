@@ -1,6 +1,6 @@
-import Spinner from "@/app/components/ui/Spinner";
-import LoginForm from "@/app/components/forms/login";
-import SessionRestoreGate from "@/app/components/auth/SessionRestoreGate";
+import Spinner from "@/components/common/Spinner";
+import LoginForm from "@/components/auth/LoginForm";
+import SessionRestoreGate from "@/components/auth/SessionRestoreGate";
 
 import { Suspense } from "react";
 

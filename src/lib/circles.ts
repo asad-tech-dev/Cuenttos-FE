@@ -1,4 +1,5 @@
 import { CirclePerson, Group } from "@/types/group";
+import { profilePictureUrl } from "@/lib/media";
 
 const time = (iso?: string) => {
   const t = iso ? Date.parse(iso) : NaN;
@@ -43,12 +44,7 @@ export const circleLabel = (group: Pick<Group, "name" | "emoji">) =>
 export const personName = (person?: Pick<CirclePerson, "profileName" | "username"> | null) =>
   person?.profileName?.trim() || person?.username || "Someone";
 
-export const avatarSrc = (picture?: string | null) =>
-  picture
-    ? picture.startsWith("http")
-      ? picture
-      : `${process.env.NEXT_PUBLIC_API_URL}/uploads/${picture}`
-    : "/default-avatar.png";
+export const avatarSrc = (picture?: string | null) => profilePictureUrl(picture);
 
 /**
  * A soft colour per circle, so cards are easy to tell apart at a glance.

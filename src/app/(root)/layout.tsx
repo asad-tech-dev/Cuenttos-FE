@@ -1,4 +1,4 @@
-import OnboardHeader from "../components/headers/onboardHeader";
+import OnboardHeader from "@/components/layout/OnboardHeader";
 import { Toaster } from "@/components/ui/sonner";
 import Image from "next/image";
 

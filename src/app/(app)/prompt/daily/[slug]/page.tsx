@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import PromptShareView from "@/app/components/ui/prompts/PromptShareView";
+import PromptShareView from "@/components/prompts/PromptShareView";
 import { ThinkPrompt } from "@/types/think";
 
 interface DailyPromptPageProps {

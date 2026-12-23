@@ -1,7 +1,7 @@
 "use client";
 import { useCallback } from "react";
 import { useParams, useSearchParams } from "next/navigation";
-import CuenttoDetailView from "@/app/components/ui/cuenttos/CuenttoDetailView";
+import CuenttoDetailView from "@/components/cuentto/CuenttoDetailView";
 import { fetchDetailCuenttoBySlug } from "@/lib/api/cuentto";
 
 export default function CuenttoBySlugClient() {

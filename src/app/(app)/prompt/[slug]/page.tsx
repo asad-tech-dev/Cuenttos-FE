@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import PromptShareView from "@/app/components/ui/prompts/PromptShareView";
+import PromptShareView from "@/components/prompts/PromptShareView";
 import { firstValidQuestion } from "@/lib/questionPrompt";
 import { QuestionGroup } from "@/types/questionGroup";
 

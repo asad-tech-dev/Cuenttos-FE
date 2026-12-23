@@ -18,11 +18,11 @@ vi.mock("@/lib/api/auth", () => ({
   getCurrentUserId: () => null,
   getCurrentUsername: () => null,
 }));
-vi.mock("@/HOC/checkAuth", () => ({ default: <P,>(Component: P) => Component }));
+vi.mock("@/components/auth/withAuth", () => ({ default: <P,>(Component: P) => Component }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
-vi.mock("@/lib/useLocalDayChange", () => ({ useLocalDayChange: () => {} }));
-vi.mock("@/app/components/toasts/toast", () => ({ default: vi.fn() }));
-vi.mock("@/app/components/ui/ClampedText", () => ({
+vi.mock("@/hooks/useLocalDayChange", () => ({ useLocalDayChange: () => {} }));
+vi.mock("@/components/toasts/CustomToast", () => ({ default: vi.fn() }));
+vi.mock("@/components/common/ClampedText", () => ({
   default: ({ text }: { text: string }) => createElement("p", null, text),
 }));
 

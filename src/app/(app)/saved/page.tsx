@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { RefreshCw } from "lucide-react";
-import checkAuth from "@/HOC/checkAuth";
-import CuenttoFeedCard from "@/app/components/ui/cuenttos/cuenttoFeedCard";
-import { SkeletonCuenttoFeed } from "@/app/components/skeletons/CuenttoFeed";
-import { FavouriteIcon } from "@/app/components/icons";
-import { useSavedCuenttos } from "@/app/components/context/SavedCuenttosContext";
+import withAuth from "@/components/auth/withAuth";
+import CuenttoFeedCard from "@/components/cuentto/CuenttoFeedCard";
+import { SkeletonCuenttoFeed } from "@/components/skeletons/CuenttoFeedSkeleton";
+import { FavouriteIcon } from "@/components/icons";
+import { useSavedCuenttos } from "@/contexts/SavedCuenttosContext";
 
 // The endpoint returns every saved row at once, so — like the mobile list —
 // we mount them in batches as the user scrolls instead of rendering a few
@@ -143,4 +143,4 @@ function SavedCuenttoPage() {
   );
 }
 
-export default checkAuth(SavedCuenttoPage);
+export default withAuth(SavedCuenttoPage);

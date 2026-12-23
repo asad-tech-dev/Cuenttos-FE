@@ -1,6 +1,5 @@
 import axios from "axios";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+import { API_URL, jsonAuthHeaders } from "./client";
 
 /** "daily" = admin-written Today's Prompt; "mood" = a question-group prompt. */
 export type ShareLinkKind = "daily" | "mood";
@@ -30,18 +29,10 @@ export const createShareLink = async (
   kind: ShareLinkKind,
   slug: string,
 ): Promise<ShareLink> => {
-  const token =
-    typeof window !== "undefined" ? localStorage.getItem("authToken") : null;
   const response = await axios.post(
     `${API_URL}/api/share-links`,
     { kind, slug },
-    {
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: token ? `Bearer ${token}` : "",
-      },
-      timeout: CREATE_TIMEOUT_MS,
-    },
+    { headers: jsonAuthHeaders(), timeout: CREATE_TIMEOUT_MS },
   );
   return response.data;
 };

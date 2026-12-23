@@ -15,7 +15,7 @@ vi.mock("@/lib/api/group", () => ({
 vi.mock("@/lib/api/auth", () => ({ getCurrentUserId: () => ME }));
 
 // The auth gate isn't under test: render the page directly.
-vi.mock("@/HOC/checkAuth", () => ({
+vi.mock("@/components/auth/withAuth", () => ({
   default: <P,>(Component: P) => Component,
 }));
 vi.mock("next/link", () => ({
@@ -26,7 +26,7 @@ vi.mock("motion/react", () => ({
   motion: { div: () => createElement("div") },
 }));
 // The sheets are tested on their own; here, just which one would open.
-vi.mock("@/app/components/circles/CircleSheets", () => ({
+vi.mock("@/components/circles/CircleSheets", () => ({
   default: ({ state }: { state: { kind: string; circle?: Group } | null }) =>
     createElement("div", {
       "data-testid": "sheet",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { BackIcon } from "@/app/components/icons";
+import { BackIcon } from "@/components/icons";
 
 function ChildSafetyStandardsPage() {
   const router = useRouter();

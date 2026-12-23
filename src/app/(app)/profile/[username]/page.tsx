@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import axios from "axios";
-import checkAuth from "@/HOC/checkAuth";
-import ProfileView from "@/app/components/profile/ProfileView";
+import withAuth from "@/components/auth/withAuth";
+import ProfileView from "@/components/profile/ProfileView";
 import {
   fetchUserProfile,
   fetchUserProfileBySlug,
@@ -103,4 +103,4 @@ function UserProfilePage() {
   return <ProfileView key={lookup.user.id} userId={lookup.user.id} />;
 }
 
-export default checkAuth(UserProfilePage);
+export default withAuth(UserProfilePage);

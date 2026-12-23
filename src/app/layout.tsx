@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 import "@fontsource-variable/inter";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
-import AuthInterceptorProvider from "@/app/components/AuthInterceptorProvider";
+import AuthInterceptorProvider from "@/components/auth/AuthInterceptorProvider";
 import { siteUrl } from "@/lib/og/siteUrl";
 
 export const metadata: Metadata = {

@@ -5,11 +5,11 @@ import { useRouter } from "next/navigation";
 import axios from "axios";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
-import checkAdminAuth from "@/HOC/checkAdminAuth";
-import EmptyState from "@/app/components/ui/EmptyState";
-import QuestionGroupCard from "@/app/components/ui/questionGroups/QuestionGroupCard";
-import ConfirmDialog from "@/app/components/ui/ConfirmDialog";
-import { SkeletonQuestionGroupGrid } from "@/app/components/skeletons/QuestionGroupCard";
+import withAdminAuth from "@/components/auth/withAdminAuth";
+import EmptyState from "@/components/common/EmptyState";
+import QuestionGroupCard from "@/components/question-groups/QuestionGroupCard";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
+import { SkeletonQuestionGroupGrid } from "@/components/skeletons/QuestionGroupCardSkeleton";
 import { QuestionGroup } from "@/types/questionGroup";
 import {
   fetchQuestionGroups,
@@ -237,4 +237,4 @@ function ManageQuestionsPage() {
   );
 }
 
-export default checkAdminAuth(ManageQuestionsPage);
+export default withAdminAuth(ManageQuestionsPage);

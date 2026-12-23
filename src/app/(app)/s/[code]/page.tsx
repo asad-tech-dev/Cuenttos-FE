@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import PromptShareView from "@/app/components/ui/prompts/PromptShareView";
-import ShareLinkLanding from "@/app/components/ui/prompts/ShareLinkLanding";
+import PromptShareView from "@/components/prompts/PromptShareView";
+import ShareLinkLanding from "@/components/prompts/ShareLinkLanding";
 import { fetchShareLink } from "@/lib/api/shareLinks";
 import { promptPath } from "@/lib/promptShareLink";
 import MoodPromptPage, {

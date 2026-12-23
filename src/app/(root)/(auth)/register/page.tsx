@@ -1,5 +1,5 @@
-import RegisterForm from "@/app/components/forms/register";
-import Spinner from "@/app/components/ui/Spinner";
+import RegisterForm from "@/components/auth/RegisterForm";
+import Spinner from "@/components/common/Spinner";
 import { Suspense } from "react";
 export default function RegisterPage() {
   return (
