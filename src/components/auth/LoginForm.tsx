@@ -18,10 +18,14 @@ export default function LoginForm() {
   const {
     register,
     handleSubmit,
+    clearErrors,
     formState: { errors },
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
-    mode: "onChange",
+    // Validation messages appear only when Sign In is clicked, never while
+    // typing. Editing a field hides its message until the next click.
+    mode: "onSubmit",
+    reValidateMode: "onSubmit",
   });
 
   const [showPassword, setShowPassword] = useState(false);
@@ -73,7 +77,7 @@ export default function LoginForm() {
       className="flex flex-col w-full gap-4"
     >
       <input
-        {...register("email")}
+        {...register("email", { onChange: () => clearErrors("email") })}
         placeholder="Email"
         className="border border-white text-white text-[16px] bg-none outline-none h-[56px] rounded-[8px] w-full px-4 placeholder-white autofill-transparent"
       />
@@ -83,7 +87,9 @@ export default function LoginForm() {
 
       <div className="relative w-full">
         <input
-          {...register("password")}
+          {...register("password", {
+            onChange: () => clearErrors("password"),
+          })}
           type={showPassword ? "text" : "password"}
           placeholder="Password"
           className="border border-white text-white bg-none outline-none text-[16px] h-[56px] rounded-[8px] w-full px-4 placeholder-white autofill-transparent"
