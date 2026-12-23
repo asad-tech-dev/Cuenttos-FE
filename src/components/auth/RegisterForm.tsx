@@ -5,9 +5,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import axios from "axios";
 import { Eye, EyeOff, Check } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
 import { Checkbox } from "@radix-ui/react-checkbox";
 import VioletButton from "@/components/buttons/VioletButton";
+import DisableableLink from "@/components/common/DisableableLink";
+import { useSyncAuthPending } from "@/contexts/AuthPendingContext";
 import { showToast } from "@/components/toasts/AppToast";
 import { RegisterFormData,registerSchema } from "@/lib/schemas/auth";
 import { registerUser, loginUser, storeToken, storeIsAdmin } from "@/lib/api/auth";
@@ -41,6 +42,14 @@ export default function RegisterForm() {
   // Set by the guest sign-up pop-up: a brand-new account goes through the
   // standard onboarding (/interest) before landing on `redirect`.
   const withOnboarding = searchParams.get("onboarding") === "1";
+
+  // While registering, the header's Sign In / Register buttons are locked too.
+  useSyncAuthPending(loading);
+  // Idle links keep their exact original classes; while registering they
+  // look and behave disabled.
+  const linkCursor = loading
+    ? "cursor-not-allowed opacity-50"
+    : "cursor-pointer";
 
   const togglePasswordVisibility = () => setShowPassword(!showPassword);
 
@@ -111,7 +120,7 @@ export default function RegisterForm() {
           onChange: () => clearErrors("username"),
         })}
         placeholder="Username"
-        className="border border-white border-[1px] text-[16px] text-white bg-none outline-none w-[360px] h-[56px] rounded-[8px] px-4 placeholder-white autofill-transparent"
+        className="border border-white border-[1px] text-[16px] text-white bg-none outline-none w-full max-w-[360px] h-[56px] rounded-[8px] px-4 placeholder-white autofill-transparent"
       />
       {errors.username && (
         <p className="text-red-400 text-left w-full">
@@ -122,20 +131,20 @@ export default function RegisterForm() {
       <input
         {...register("email", { onChange: () => clearErrors("email") })}
         placeholder="Email"
-        className="border border-white border-[1px] text-[16px] text-white bg-none outline-none w-[360px] h-[56px] rounded-[8px] px-4 placeholder-white autofill-transparent"
+        className="border border-white border-[1px] text-[16px] text-white bg-none outline-none w-full max-w-[360px] h-[56px] rounded-[8px] px-4 placeholder-white autofill-transparent"
       />
       {errors.email && (
         <p className="text-red-400 text-left w-full">{errors.email.message}</p>
       )}
 
-      <div className="relative w-[360px]">
+      <div className="relative w-full max-w-[360px]">
         <input
           {...register("password", {
             onChange: () => clearErrors("password"),
           })}
           type={showPassword ? "text" : "password"}
           placeholder="Password"
-          className="border border-white border-[1px] text-[16px] text-white bg-none outline-none w-[360px] h-[56px] rounded-[8px] px-4 placeholder-white autofill-transparent"
+          className="border border-white border-[1px] text-[16px] text-white bg-none outline-none w-full h-[56px] rounded-[8px] px-4 placeholder-white autofill-transparent"
         />
         <button
           type="button"
@@ -186,15 +195,16 @@ export default function RegisterForm() {
 
       <p className="text-white mt-[16px] text-[14px] font-normal w-full text-left">
         Already have an account?{" "}
-        <Link
+        <DisableableLink
+          disabled={loading}
           href={
             redirect
               ? `/login?redirect=${encodeURIComponent(redirect)}`
               : "/login"
           }
         >
-          <span className="text-violet cursor-pointer"> Sign In here </span>
-        </Link>
+          <span className={`text-violet ${linkCursor}`}> Sign In here </span>
+        </DisableableLink>
       </p>
     </form>
   );
