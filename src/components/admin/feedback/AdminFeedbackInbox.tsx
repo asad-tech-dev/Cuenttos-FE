@@ -7,7 +7,9 @@ import AdminFeedbackCard from "./AdminFeedbackCard";
 import AdminFeedbackFilters from "./AdminFeedbackFilters";
 import AdminFeedbackPagination from "./AdminFeedbackPagination";
 import AdminFeedbackStats from "./AdminFeedbackStats";
+import DeleteFeedbackDialog from "./DeleteFeedbackDialog";
 import { useAdminFeedback } from "./useAdminFeedback";
+import { useDeleteFeedback } from "./useDeleteFeedback";
 
 function FeedbackSkeleton() {
   return (
@@ -46,7 +48,9 @@ export default function AdminFeedbackInbox() {
     rating,
     setRating,
     reload,
+    removeItem,
   } = useAdminFeedback();
+  const removal = useDeleteFeedback(removeItem);
   const filtered = category !== null || rating !== null;
   const topRef = useRef<HTMLDivElement>(null);
 
@@ -95,7 +99,9 @@ export default function AdminFeedbackInbox() {
             Try again
           </button>
         </div>
-      ) : loading && !data ? (
+      ) : loading && (!data || data.feedback.length === 0) ? (
+        // Also while refetching an emptied page (e.g. its last card was just
+        // deleted), so "No feedback yet" never flashes up by mistake.
         <FeedbackSkeleton />
       ) : data && data.feedback.length === 0 ? (
         <div className="flex flex-col items-center justify-center text-center rounded-[20px] border border-dashed border-light-gray bg-gray-5 px-6 py-16">
@@ -131,7 +137,11 @@ export default function AdminFeedbackInbox() {
           aria-busy={loading}
         >
           {data.feedback.map((item) => (
-            <AdminFeedbackCard key={item.id} item={item} />
+            <AdminFeedbackCard
+              key={item.id}
+              item={item}
+              onDelete={removal.requestDelete}
+            />
           ))}
           <div className="pt-2">
             <AdminFeedbackPagination
@@ -143,6 +153,13 @@ export default function AdminFeedbackInbox() {
           </div>
         </div>
       ) : null}
+
+      <DeleteFeedbackDialog
+        item={removal.pending}
+        deleting={removal.deleting}
+        onCancel={removal.cancelDelete}
+        onConfirm={removal.confirmDelete}
+      />
     </div>
   );
 }

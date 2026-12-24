@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Mail } from "lucide-react";
+import { Mail, Trash2 } from "lucide-react";
 import { AdminFeedbackItem } from "@/lib/api/adminFeedback";
 import { profilePath } from "@/lib/api/profile";
 import { DEFAULT_AVATAR, profilePictureUrl } from "@/lib/media";
@@ -22,8 +22,17 @@ const formatDate = (iso: string) =>
     minute: "2-digit",
   });
 
+interface AdminFeedbackCardProps {
+  item: AdminFeedbackItem;
+  /** Asks to delete this feedback (the caller confirms first). */
+  onDelete?: (item: AdminFeedbackItem) => void;
+}
+
 /** One piece of feedback: who sent it, its topic and rating, and the message. */
-export default function AdminFeedbackCard({ item }: { item: AdminFeedbackItem }) {
+export default function AdminFeedbackCard({
+  item,
+  onDelete,
+}: AdminFeedbackCardProps) {
   const [expanded, setExpanded] = useState(false);
   const [imgError, setImgError] = useState(false);
   const { user } = item;
@@ -110,13 +119,26 @@ export default function AdminFeedbackCard({ item }: { item: AdminFeedbackItem })
         ) : (
           <span />
         )}
-        <a
-          href={replyHref}
-          className="inline-flex items-center gap-2 h-[34px] px-4 rounded-full border border-light-gray text-[12px] font-semibold text-subtle-black transition-colors duration-200 hover:bg-gray-6"
-        >
-          <Mail size={14} aria-hidden />
-          Reply by email
-        </a>
+        <div className="flex flex-wrap items-center gap-2">
+          {onDelete && (
+            <button
+              type="button"
+              onClick={() => onDelete(item)}
+              aria-label={`Delete feedback from @${user.username}`}
+              className="inline-flex items-center gap-2 h-[34px] px-4 rounded-full border border-light-gray text-[12px] font-semibold text-dark-gray transition-colors duration-200 hover:border-red/40 hover:bg-red/5 hover:text-dark-red cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red/30"
+            >
+              <Trash2 size={14} aria-hidden />
+              Delete
+            </button>
+          )}
+          <a
+            href={replyHref}
+            className="inline-flex items-center gap-2 h-[34px] px-4 rounded-full border border-light-gray text-[12px] font-semibold text-subtle-black transition-colors duration-200 hover:bg-gray-6"
+          >
+            <Mail size={14} aria-hidden />
+            Reply by email
+          </a>
+        </div>
       </footer>
     </article>
   );

@@ -51,3 +51,10 @@ export const fetchAdminFeedback = async (
   });
   return response.data;
 };
+
+/** Admin only: permanently deletes one piece of feedback. */
+export const deleteAdminFeedback = async (id: number): Promise<void> => {
+  await axios.delete(`${API_URL}/api/admin/feedback/${id}`, {
+    headers: authHeader(),
+  });
+};

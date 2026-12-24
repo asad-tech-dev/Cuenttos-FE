@@ -58,6 +58,23 @@ export function useAdminFeedback() {
   }, []);
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
 
+  // After a delete: drop the card at once, then refetch so the totals, the
+  // paging and the rest of the page catch up.
+  const removeItem = useCallback(
+    (id: number) => {
+      setData((current) =>
+        current
+          ? {
+              ...current,
+              feedback: current.feedback.filter((item) => item.id !== id),
+            }
+          : current,
+      );
+      reload();
+    },
+    [reload],
+  );
+
   return {
     data,
     loading,
@@ -69,5 +86,6 @@ export function useAdminFeedback() {
     rating,
     setRating,
     reload,
+    removeItem,
   };
 }
