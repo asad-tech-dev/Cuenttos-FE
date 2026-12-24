@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   ClipboardList,
   Lightbulb,
+  MessageSquareText,
   ChevronDown,
   LogOut,
   Compass,
@@ -24,16 +25,8 @@ import {
 import { getIsAdmin, logoutUser, clearAuth } from "@/lib/api/auth";
 import { useMobileNav } from "@/contexts/MobileNavContext";
 import { WALKTHROUGH_START_EVENT } from "@/lib/walkthrough";
-
-// The app's own icons are all drawn on one 24x24 grid with one 2px stroke
-// (see IconBase), which is the same grid and weight lucide uses — so both
-// families render at identical size and boldness from one size + one stroke
-// applied here.
-const ICON_SIZE = 20;
-const ICON_STROKE = 2;
-// Fixed square around each icon: guarantees the labels share one vertical
-// axis and stops the icon being squeezed by a long label.
-const ICON_SLOT = "flex h-5 w-5 shrink-0 items-center justify-center";
+import { ICON_SIZE, ICON_SLOT, ICON_STROKE } from "./sidebarIcon";
+import SidebarFeedbackLink, { FEEDBACK_HREF } from "./SidebarFeedbackLink";
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -102,6 +95,11 @@ export default function Sidebar() {
       href: "/admin/think",
       Icon: Lightbulb,
     },
+    {
+      name: "User Feedback",
+      href: "/admin/feedback",
+      Icon: MessageSquareText,
+    },
   ];
 
   const isAdminSectionActive = adminItems.some((item) =>
@@ -126,12 +124,17 @@ export default function Sidebar() {
         aria-hidden="true"
       />
       <div
-        className={`flex flex-col w-[256px] fixed left-0 top-[55px] lg:top-[20px] z-40 justify-center pl-8 bg-white border-r border-light-gray overflow-y-auto transition-transform duration-300 ${
+        className={`flex flex-col w-[256px] fixed left-0 top-[55px] lg:top-[20px] lg:py-[35px] z-40 pl-8 bg-white border-r border-light-gray overflow-y-auto transition-transform duration-300 ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         } lg:translate-x-0`}
         style={{ height: "calc(100vh - 55px)" }}
       >
-      <div className="mt-[10px]">
+      {/* Centered by auto margins rather than justify-center: identical when
+          the menu fits, but on a short screen it starts at the top and
+          scrolls instead of cutting off the first items. From lg the panel
+          starts behind the header, so equal top and bottom padding (which
+          leaves the centre unchanged) keeps an overflowing menu below it. */}
+      <div className="my-auto pt-[10px]">
         {menuItems.map((item) => {
           const isActive =
             pathname === item.href ||
@@ -242,6 +245,10 @@ export default function Sidebar() {
         <div
           className={`${isAdmin ? "" : "mt-[16px]"} pt-[12px] border-t border-light-gray w-[200px]`}
         >
+          <SidebarFeedbackLink
+            active={pathname === FEEDBACK_HREF}
+            onNavigate={close}
+          />
           <button
             type="button"
             data-tour="nav-tour"
