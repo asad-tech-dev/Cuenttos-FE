@@ -1,14 +1,14 @@
 "use client";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import CuenttoForm from "@/app/components/forms/cuentto";
-import { BackIcon } from "@/app/components/icons";
-import Spinner from "@/app/components/ui/Spinner";
+import CuenttoForm from "@/components/cuentto/form/CuenttoForm";
+import { BackIcon } from "@/components/icons";
+import Spinner from "@/components/common/Spinner";
 import Link from "next/link";
 import { getCurrentUserId, restoreSession } from "@/lib/api/auth";
 import { promptDraftKey, readCuenttoDraft } from "@/lib/cuenttoDraft";
 import { getLocalDraft } from "@/lib/localDrafts";
-import { CuenttoCreateData } from "@/lib/formSchemas/cuentto";
+import { CuenttoCreateData } from "@/lib/schemas/cuentto";
 import { fetchQuestionGroupById } from "@/lib/api/questionGroup";
 import { isSafeRedirectPath } from "@/lib/safeRedirect";
 

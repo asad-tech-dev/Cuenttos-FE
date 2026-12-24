@@ -3,11 +3,11 @@ import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import axios from "axios";
 import { toast } from "sonner";
-import checkAuth from "@/HOC/checkAuth";
-import CuenttoForm from "@/app/components/forms/cuentto";
-import { BackIcon } from "@/app/components/icons";
-import Spinner from "@/app/components/ui/Spinner";
-import { SkeletonCuenttoDetail } from "@/app/components/skeletons/CuenttoDetail";
+import withAuth from "@/components/auth/withAuth";
+import CuenttoForm from "@/components/cuentto/form/CuenttoForm";
+import { BackIcon } from "@/components/icons";
+import Spinner from "@/components/common/Spinner";
+import { SkeletonCuenttoDetail } from "@/components/skeletons/CuenttoDetailSkeleton";
 import { Cuentto } from "@/types/cuentto";
 import { fetchDetailCuentto } from "@/lib/api/cuentto";
 import { getCurrentUserId } from "@/lib/api/auth";
@@ -88,4 +88,4 @@ function EditCuenttoPage() {
   );
 }
 
-export default checkAuth(EditCuenttoPage);
+export default withAuth(EditCuenttoPage);

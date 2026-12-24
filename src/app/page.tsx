@@ -1,10 +1,10 @@
-import CTA from "./components/landing/CTA";
-import  Hero  from "./components/landing/Hero";
-import { ProductShowcase } from "./components/landing/ProductShowcase";
-import { Testimonials } from "./components/landing/Testimonials";
-import Bentodemo from "./components/landing/Feartures";
-import Explain from "./components/landing/Explain";
-import Footer from "./components/landing/Footer";
+import CTA from "@/components/landing/CTA";
+import  Hero  from "@/components/landing/Hero";
+import { ProductShowcase } from "@/components/landing/ProductShowcase";
+import { Testimonials } from "@/components/landing/Testimonials";
+import Bentodemo from "@/components/landing/Features";
+import Explain from "@/components/landing/Explain";
+import Footer from "@/components/landing/Footer";
 export default function Page() {
   return (
     <div className="w-full">

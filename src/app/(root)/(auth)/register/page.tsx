@@ -1,9 +1,9 @@
-import RegisterForm from "@/app/components/forms/register";
-import Spinner from "@/app/components/ui/Spinner";
+import RegisterForm from "@/components/auth/RegisterForm";
+import Spinner from "@/components/common/Spinner";
 import { Suspense } from "react";
 export default function RegisterPage() {
   return (
-    <div className="flex flex-col gap-[20px] w-[389px] h-[504px]">
+    <div className="flex flex-col gap-[20px] w-full max-w-[389px] h-[504px]">
       <h1 className="text-[45px] text-white font-normal leading-[52px]">
         Register
       </h1>

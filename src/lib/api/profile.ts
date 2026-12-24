@@ -1,6 +1,5 @@
 import axios from "axios";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+import { API_URL, authHeader } from "./client";
 
 export interface UserProfile {
   id: number;
@@ -49,19 +48,11 @@ export function formatUsername(name?: string | null): string {
     .join(" ");
 }
 
-function getAuthHeader() {
-  const token =
-    typeof window !== "undefined" ? localStorage.getItem("authToken") : null;
-  return {
-    Authorization: token ? `Bearer ${token}` : "",
-  };
-}
-
 export const fetchUserProfile = async (
   userId: number
 ): Promise<UserProfile> => {
   const response = await axios.get(`${API_URL}/api/profile/${userId}`, {
-    headers: getAuthHeader(),
+    headers: authHeader(),
   });
   return response.data.user;
 };
@@ -71,17 +62,15 @@ export const fetchUserProfileBySlug = async (
 ): Promise<UserProfile> => {
   const response = await axios.get(
     `${API_URL}/api/profile/username/${encodeURIComponent(usernameSlug)}`,
-    { headers: getAuthHeader() }
+    { headers: authHeader() }
   );
   return response.data.user;
 };
 
 export const updateUserProfile = async (formData: FormData): Promise<boolean> => {
-  const token =
-    typeof window !== "undefined" ? localStorage.getItem("authToken") : null;
   const response = await axios.patch(`${API_URL}/api/profile/info`, formData, {
     headers: {
-      Authorization: token ? `Bearer ${token}` : "",
+      ...authHeader(),
       "Content-Type": "multipart/form-data",
     },
   });
@@ -94,7 +83,7 @@ export const fetchUserFollowers = async (
   const response = await axios.get(
     `${API_URL}/api/followers/followers-list/${userId}`,
     {
-      headers: getAuthHeader(),
+      headers: authHeader(),
     }
   );
   return response.data.followers ?? [];
@@ -106,7 +95,7 @@ export const fetchUserFollowers = async (
  */
 export const fetchReferrer = async (): Promise<FollowUser | null> => {
   const response = await axios.get(`${API_URL}/api/profile/referrer`, {
-    headers: getAuthHeader(),
+    headers: authHeader(),
   });
   return response.data.referrer ?? null;
 };
@@ -117,7 +106,7 @@ export const fetchUserFollowings = async (
   const response = await axios.get(
     `${API_URL}/api/followers/followings-list/${userId}`,
     {
-      headers: getAuthHeader(),
+      headers: authHeader(),
     }
   );
   return response.data.followings ?? [];
@@ -131,7 +120,7 @@ export const toggleFollowUser = async (
     { receiverId },
     {
       headers: {
-        ...getAuthHeader(),
+        ...authHeader(),
         "Content-Type": "application/json",
       },
     }

@@ -1,5 +1,5 @@
 import { getCuenttoPath } from "./cuenttoLink";
-import CustomToast from "@/app/components/toasts/toast";
+import CustomToast from "@/components/toasts/CustomToast";
 
 // Only the fields sharing actually needs, so both the feed card (full Cuentto)
 // and any lighter payload can pass straight through.

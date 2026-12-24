@@ -1,4 +1,4 @@
-import { CuenttoCreateData } from "./formSchemas/cuentto";
+import { CuenttoCreateData } from "./schemas/cuentto";
 
 // There's no backend "Draft" model, so drafts are device-local by design,
 // namespaced per user id so switching accounts on the same browser never

@@ -1,25 +1,20 @@
 import axios from "axios";
 import {
+  Challenge,
   ChallengeInput,
   ChallengeList,
+  ChallengeToggleResult,
   ThinkPrompt,
   ThinkPromptInput,
   ThinkPromptList,
   ThinkToday,
 } from "@/types/think";
-import { Challenge, ChallengeToggleResult } from "@/types/think";
 import { viewerDayParams, viewerTimeZone } from "@/lib/thinkPrompt";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
-const authHeaders = () => {
-  const token =
-    typeof window !== "undefined" ? localStorage.getItem("authToken") : null;
-  return {
-    "Content-Type": "application/json",
-    Authorization: token ? `Bearer ${token}` : "",
-  };
-};
+import {
+  API_URL,
+  jsonAuthHeaders,
+  NO_CACHE_HEADERS,
+} from "./client";
 
 /**
  * Today's prompt + the live challenge, in one call.
@@ -31,9 +26,8 @@ const authHeaders = () => {
 export const fetchThinkToday = async (): Promise<ThinkToday> => {
   const response = await axios.get(`${API_URL}/api/think/today`, {
     headers: {
-      ...authHeaders(),
-      "Cache-Control": "no-cache, no-store, must-revalidate",
-      Pragma: "no-cache",
+      ...jsonAuthHeaders(),
+      ...NO_CACHE_HEADERS,
     },
     // The viewer's timezone and local day, so a prompt scheduled for today
     // shows from their own midnight rather than the server's.
@@ -96,7 +90,7 @@ export const fetchThinkPromptBySlug = async (
 
 export const fetchThinkPrompts = async (): Promise<ThinkPromptList> => {
   const response = await axios.get(`${API_URL}/api/admin/think-prompts`, {
-    headers: authHeaders(),
+    headers: jsonAuthHeaders(),
     // Same timezone and day the Think page sends, so both agree on "today".
     params: { ...viewerDayParams(), _: Date.now() },
   });
@@ -112,7 +106,7 @@ export const createThinkPrompt = async (
   data: ThinkPromptInput,
 ): Promise<ThinkPrompt> => {
   const response = await axios.post(`${API_URL}/api/admin/think-prompts`, data, {
-    headers: authHeaders(),
+    headers: jsonAuthHeaders(),
   });
   return response.data.thinkPrompt;
 };
@@ -124,14 +118,14 @@ export const updateThinkPrompt = async (
   const response = await axios.patch(
     `${API_URL}/api/admin/think-prompts/${id}`,
     data,
-    { headers: authHeaders() },
+    { headers: jsonAuthHeaders() },
   );
   return response.data.thinkPrompt;
 };
 
 export const deleteThinkPrompt = async (id: number): Promise<void> => {
   await axios.delete(`${API_URL}/api/admin/think-prompts/${id}`, {
-    headers: authHeaders(),
+    headers: jsonAuthHeaders(),
   });
 };
 
@@ -149,7 +143,7 @@ const adminZoneParams = () => {
 
 export const fetchChallenges = async (): Promise<ChallengeList> => {
   const response = await axios.get(`${API_URL}/api/admin/challenges`, {
-    headers: authHeaders(),
+    headers: jsonAuthHeaders(),
     params: { ...adminZoneParams(), _: Date.now() },
   });
   return {
@@ -162,7 +156,7 @@ export const createChallenge = async (
   data: ChallengeInput,
 ): Promise<Challenge> => {
   const response = await axios.post(`${API_URL}/api/admin/challenges`, data, {
-    headers: authHeaders(),
+    headers: jsonAuthHeaders(),
     params: adminZoneParams(),
   });
   return response.data.challenge;
@@ -175,14 +169,14 @@ export const updateChallenge = async (
   const response = await axios.patch(
     `${API_URL}/api/admin/challenges/${id}`,
     data,
-    { headers: authHeaders(), params: adminZoneParams() },
+    { headers: jsonAuthHeaders(), params: adminZoneParams() },
   );
   return response.data.challenge;
 };
 
 export const deleteChallenge = async (id: number): Promise<void> => {
   await axios.delete(`${API_URL}/api/admin/challenges/${id}`, {
-    headers: authHeaders(),
+    headers: jsonAuthHeaders(),
   });
 };
 
@@ -193,7 +187,7 @@ export const toggleChallengeActive = async (
   const response = await axios.patch(
     `${API_URL}/api/admin/challenges/${id}/${next ? "activate" : "deactivate"}`,
     {},
-    { headers: authHeaders(), params: adminZoneParams() },
+    { headers: jsonAuthHeaders(), params: adminZoneParams() },
   );
   return {
     challenge: response.data.challenge,

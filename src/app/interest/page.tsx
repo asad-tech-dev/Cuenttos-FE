@@ -2,8 +2,8 @@
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import OnboardHeader from "../components/headers/onboardHeader";
-import { CheckIcon } from "../components/icons";
+import OnboardHeader from "@/components/layout/OnboardHeader";
+import { CheckIcon } from "@/components/icons";
 import Image from "next/image";
 import { Mood } from "@/types/mood";
 import { fetchMoods } from "@/lib/api/mood";

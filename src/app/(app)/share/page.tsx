@@ -1,14 +1,14 @@
 "use client";
-import checkAuth from "@/HOC/checkAuth";
+import withAuth from "@/components/auth/withAuth";
 import { useEffect, useMemo, useState } from "react";
-import CuenttoFeedCard from "@/app/components/ui/cuenttos/cuenttoFeedCard";
-import FeaturedCuenttoFeedCard from "@/app/components/ui/cuenttos/featuredCuenttosCard";
+import CuenttoFeedCard from "@/components/cuentto/CuenttoFeedCard";
+import FeaturedCuenttoFeedCard from "@/components/cuentto/FeaturedCuenttoCard";
 import MoodFilter, {
   moodKeyOf,
   moodsFromCuenttos,
-} from "@/app/components/ui/cuenttos/MoodFilter";
-import { SkeletonCuenttoFeatured } from "@/app/components/skeletons/CuenttoFeatured";
-import { SkeletonCuenttoFeed } from "@/app/components/skeletons/CuenttoFeed";
+} from "@/components/cuentto/MoodFilter";
+import { SkeletonCuenttoFeatured } from "@/components/skeletons/CuenttoFeaturedSkeleton";
+import { SkeletonCuenttoFeed } from "@/components/skeletons/CuenttoFeedSkeleton";
 import { Cuentto, FeaturedCuentto } from "@/types/cuentto";
 import { fetchAllCuenttos, fetchFeaturedCuenttos } from "@/lib/api/cuentto";
 
@@ -162,4 +162,4 @@ function SharePage() {
     </div>
   );
 }
-export default checkAuth(SharePage);
+export default withAuth(SharePage);

@@ -27,27 +27,27 @@ vi.mock("@/lib/api/cuentto", () => ({
 }));
 
 // The auth gate isn't under test: render the page directly.
-vi.mock("@/HOC/checkAuth", () => ({
+vi.mock("@/components/auth/withAuth", () => ({
   default: <P,>(Component: P) => Component,
 }));
 
-vi.mock("@/app/components/skeletons/CuenttoFeatured", () => ({
+vi.mock("@/components/skeletons/CuenttoFeaturedSkeleton", () => ({
   SkeletonCuenttoFeatured: () =>
     createElement("div", { "data-testid": "skeleton-featured" }),
 }));
-vi.mock("@/app/components/skeletons/CuenttoFeed", () => ({
+vi.mock("@/components/skeletons/CuenttoFeedSkeleton", () => ({
   SkeletonCuenttoFeed: () =>
     createElement("div", { "data-testid": "skeleton-feed" }),
 }));
-vi.mock("@/app/components/ui/cuenttos/cuenttoFeedCard", () => ({
+vi.mock("@/components/cuentto/CuenttoFeedCard", () => ({
   default: ({ cuentto }: { cuentto: { id: number } }) =>
     createElement("div", { "data-testid": "feed-card" }, String(cuentto.id)),
 }));
-vi.mock("@/app/components/ui/cuenttos/featuredCuenttosCard", () => ({
+vi.mock("@/components/cuentto/FeaturedCuenttoCard", () => ({
   default: ({ cuentto }: { cuentto: { id: number } }) =>
     createElement("div", { "data-testid": "featured-card" }, String(cuentto.id)),
 }));
-vi.mock("@/app/components/ui/cuenttos/MoodFilter", () => ({
+vi.mock("@/components/cuentto/MoodFilter", () => ({
   default: () => null,
   moodKeyOf: () => null,
   moodsFromCuenttos: () => [],

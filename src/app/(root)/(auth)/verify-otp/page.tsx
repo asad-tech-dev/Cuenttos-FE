@@ -1,6 +1,6 @@
 "use client";
 import axios from "axios";
-import VioletButton from "@/app/components/buttons/VioletButton";
+import VioletButton from "@/components/buttons/VioletButton";
 
 import { verifyOTP } from "@/lib/api/auth";
 import { useRouter } from "next/navigation";

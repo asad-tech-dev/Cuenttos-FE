@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import checkAdminAuth from "@/HOC/checkAdminAuth";
-import QuestionGroupForm from "@/app/components/forms/questionGroup";
+import withAdminAuth from "@/components/auth/withAdminAuth";
+import QuestionGroupForm from "@/components/question-groups/form/QuestionGroupForm";
 
 function CreateQuestionGroupPage() {
   return (
@@ -34,4 +34,4 @@ function CreateQuestionGroupPage() {
   );
 }
 
-export default checkAdminAuth(CreateQuestionGroupPage);
+export default withAdminAuth(CreateQuestionGroupPage);

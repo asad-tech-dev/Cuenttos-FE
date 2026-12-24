@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { Lightbulb, Zap } from "lucide-react";
-import checkAdminAuth from "@/HOC/checkAdminAuth";
-import ThinkPromptManager from "@/app/components/admin/think/ThinkPromptManager";
-import ChallengeManager from "@/app/components/admin/think/ChallengeManager";
+import withAdminAuth from "@/components/auth/withAdminAuth";
+import ThinkPromptManager from "@/components/admin/think/ThinkPromptManager";
+import ChallengeManager from "@/components/admin/think/ChallengeManager";
 
 type Tab = "prompt" | "challenge";
 
@@ -72,4 +72,4 @@ function ManageThinkPage() {
   );
 }
 
-export default checkAdminAuth(ManageThinkPage);
+export default withAdminAuth(ManageThinkPage);

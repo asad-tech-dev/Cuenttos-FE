@@ -5,14 +5,14 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import axios from "axios";
 import { ArrowLeft } from "lucide-react";
-import checkAdminAuth from "@/HOC/checkAdminAuth";
-import QuestionGroupForm from "@/app/components/forms/questionGroup";
-import { SkeletonQuestionGroupForm } from "@/app/components/skeletons/QuestionGroupForm";
+import withAdminAuth from "@/components/auth/withAdminAuth";
+import QuestionGroupForm from "@/components/question-groups/form/QuestionGroupForm";
+import { SkeletonQuestionGroupForm } from "@/components/skeletons/QuestionGroupFormSkeleton";
 import { fetchQuestionGroupById } from "@/lib/api/questionGroup";
 import {
   QuestionGroupFormData,
   MIN_QUESTIONS_PER_GROUP,
-} from "@/lib/formSchemas/questionGroup";
+} from "@/lib/schemas/questionGroup";
 
 function EditQuestionGroupPage() {
   const params = useParams<{ id: string }>();
@@ -124,4 +124,4 @@ function EditQuestionGroupPage() {
   );
 }
 
-export default checkAdminAuth(EditQuestionGroupPage);
+export default withAdminAuth(EditQuestionGroupPage);

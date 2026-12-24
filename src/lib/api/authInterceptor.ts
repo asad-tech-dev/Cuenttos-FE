@@ -1,7 +1,6 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 import { refreshAccessToken, clearAuth } from "./auth";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+import { API_URL } from "./client";
 
 // Ensure we only register the interceptor once, and share a single in-flight
 // refresh across all concurrent 401s (no refresh storms).

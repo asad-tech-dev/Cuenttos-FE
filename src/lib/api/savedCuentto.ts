@@ -1,7 +1,6 @@
 import axios from "axios";
 import { SavedCuentto } from "@/types/cuentto";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+import { API_URL, authHeader, jsonAuthHeaders } from "./client";
 
 export interface SaveCuenttoResponse {
   message: string;
@@ -18,26 +17,17 @@ export interface SaveCuenttoResponse {
 export const toggleSaveCuentto = async (
   cuenttoId: number,
 ): Promise<SaveCuenttoResponse> => {
-  const token = localStorage.getItem("authToken");
   const response = await axios.post(
     `${API_URL}/api/savecuentto`,
     { cuenttoId },
-    {
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: token ? `Bearer ${token}` : "",
-      },
-    },
+    { headers: jsonAuthHeaders() },
   );
   return response.data;
 };
 
 export const fetchSavedCuenttos = async (): Promise<SavedCuentto[]> => {
-  const token = localStorage.getItem("authToken");
   const response = await axios.get(`${API_URL}/api/savecuentto`, {
-    headers: {
-      Authorization: token ? `Bearer ${token}` : "",
-    },
+    headers: authHeader(),
   });
   return response.data.savedCuenttos ?? [];
 };
